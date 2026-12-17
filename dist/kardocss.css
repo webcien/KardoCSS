@@ -2568,6 +2568,16 @@ input, button, textarea, select {
     box-sizing: border-box;
 }
 
+/* Radio de borde por botón (modificador para .btn y .k-btn). Con dos clases
+   prevalece sobre el radio del botón, sobre --k-btn-radius y sobre las variantes
+   que defina un tema con una sola clase (p. ej. una píldora). */
+.btn.k-btn-radius-none, .k-btn.k-btn-radius-none { border-radius: 0; }
+.btn.k-btn-radius-sm, .k-btn.k-btn-radius-sm { border-radius: 0.25rem; }
+.btn.k-btn-radius-md, .k-btn.k-btn-radius-md { border-radius: 0.5rem; }
+.btn.k-btn-radius-lg, .k-btn.k-btn-radius-lg { border-radius: 1rem; }
+.btn.k-btn-radius-xl, .k-btn.k-btn-radius-xl { border-radius: 1.5rem; }
+.btn.k-btn-radius-full, .k-btn.k-btn-radius-full { border-radius: 9999px; }
+
 /* Agrupación de botones (contenedor) */
 .button-group {
     display: flex;

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.6.0] - 2026-12-17
+
+### Added
+- Radio de borde por botón: `.k-btn-radius-none`, `-sm` (0.25rem), `-md` (0.5rem), `-lg` (1rem),
+  `-xl` (1.5rem) y `-full` (9999px), para `.btn` y `.k-btn`. Se escriben con dos clases
+  (`.btn.k-btn-radius-*`), así prevalecen sobre el radio propio del botón, sobre
+  `--k-btn-radius` y sobre las variantes que un tema defina con una sola clase. Permiten
+  elegir el radio de un botón concreto sin estilos en línea (`style=""`).
+
 ## [1.5.0] - 2026-11-13
 
 ### Added
