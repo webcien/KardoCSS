@@ -32,6 +32,11 @@ def generate_typography_utilities(config: KardoCSSConfig, prefix: str) -> List[s
         utilities.append(f"  text-align: {align};")
         utilities.append("}")
 
+    # v1.7.0: interlineado
+    for name, value in (("none", "1"), ("tight", "1.25"), ("snug", "1.375"),
+                        ("normal", "1.5"), ("relaxed", "1.625"), ("loose", "2")):
+        utilities.append(f".{prefix}leading-{name} {{ line-height: {value}; }}")
+
     # v1.3.0: desbordamiento, saltos, decoración y listas
     utilities.append(f".{prefix}truncate {{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}")
     utilities.append(f".{prefix}whitespace-nowrap {{ white-space: nowrap; }}")

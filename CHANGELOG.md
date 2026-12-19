@@ -61,6 +61,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `k-no-callout`, `k-cursor-grab/grabbing`; carrusel `k-scroll-x` y `k-snap-x/y/start/center`;
   arrastre `k-drag-handle`, `k-dragging`, `k-drop-target`, `k-drop-indicator`; botón flotante
   `k-fab` con zona segura.
+- `k-order-first`, `k-order-last`, `k-order-none`, `k-order-1` … `k-order-6`; `k-space-x-*` y
+  `k-space-y-*` (0–12); `k-leading-none/tight/snug/normal/relaxed/loose`. Con variantes
+  responsivas, igual que la posición (`k-sticky k-md:static`).
 - `tests/test_build.py` (pytest, `npm test`) y `tools/regression-allow-X.Y.Z.txt` con los
   cambios previstos de cada versión para `tools/regression-check.php`.
 

@@ -122,6 +122,22 @@ def generate_layout_utilities(config: KardoCSSConfig, prefix: str) -> List[str]:
     utilities.append(f".{prefix}absolute {{ position: absolute; }}")
     utilities.append(f".{prefix}relative {{ position: relative; }}")
     utilities.append(f".{prefix}sticky {{ position: sticky; }}")
+
+    # v1.7.0: orden de elementos flex/grid
+    utilities.append(f".{prefix}order-first {{ order: -9999; }}")
+    utilities.append(f".{prefix}order-last {{ order: 9999; }}")
+    utilities.append(f".{prefix}order-none {{ order: 0; }}")
+    for n in range(1, 7):
+        utilities.append(f".{prefix}order-{n} {{ order: {n}; }}")
+
+    # v1.7.0: espacio entre hijos (margen en cada hijo menos el primero)
+    spacing = config.get("spacing", {})
+    for key, px in spacing.items():
+        if int(key) > 12:
+            continue
+        rem = f"{px / 16:g}rem" if px else "0"
+        utilities.append(f".{prefix}space-x-{key} > * + * {{ margin-left: {rem}; }}")
+        utilities.append(f".{prefix}space-y-{key} > * + * {{ margin-top: {rem}; }}")
     
     # Top, Right, Bottom, Left
     utilities.append(f".{prefix}inset-0 {{ top: 0; right: 0; bottom: 0; left: 0; }}")

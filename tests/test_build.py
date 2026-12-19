@@ -147,3 +147,11 @@ def test_escala_reducida_de_espaciado(css):
 ])
 def test_utilidades_mobile(css, cls):
     assert cls + " {" in css
+
+
+@pytest.mark.parametrize("rule", [
+    ".k-order-first {", r".k-md\:order-last {", ".k-space-y-4 > * + * {", r".k-md\:space-x-2 > * + * {",
+    ".k-leading-tight {", r".k-lg\:leading-relaxed {", r".k-md\:static {", r".k-sm\:sticky {",
+])
+def test_orden_espacio_interlineado_posicion(css, rule):
+    assert rule in css

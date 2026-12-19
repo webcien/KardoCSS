@@ -127,7 +127,8 @@ class ResponsiveGenerator:
 
     def _parse_rule(self, head: str, body: str) -> Dict:
         """Regla de un solo selector de clase (sin pseudoclases ni combinadores)."""
-        match = re.fullmatch(r"\.([a-zA-Z0-9\-_]+(?:\\[:/.][a-zA-Z0-9\-_]*)*)", head)
+        # v1.7.0: admite el sufijo " > * + *" de k-space-x/y-*
+        match = re.fullmatch(r"\.([a-zA-Z0-9\-_]+(?:\\[:/.][a-zA-Z0-9\-_]*)*)(\s*>\s*\*\s*\+\s*\*)?", head)
         if not match:
             return None
         properties = " ".join(body.split())
@@ -136,6 +137,7 @@ class ResponsiveGenerator:
         selector = match.group(1)
         return {
             "selector": selector,
+            "suffix": " > * + *" if match.group(2) else "",
             "properties": properties,
             "responsive": self._should_be_responsive(selector),
         }
@@ -213,12 +215,16 @@ class ResponsiveGenerator:
             # Display
             r'^(container)',
 
+            # v1.7.0: orden y posición (k-sticky k-md:static)
+            r'^order-',
+            r'^(static|relative|absolute|fixed|sticky)$',
+
             # Accesibilidad (v1.3.0): k-md:not-sr-only, k-md:sr-only
             r'^(not-)?sr-only$',
         ]
         
-        # Padding y margin: solo los valores de responsive.spacing_scale
-        spacing = re.match(r'^-?(?:p|px|py|pt|pr|pb|pl|m|mx|my|mt|mr|mb|ml)-(.+)$', base_selector)
+        # Padding, margin y space-x/y: solo los valores de responsive.spacing_scale
+        spacing = re.match(r'^-?(?:p|px|py|pt|pr|pb|pl|m|mx|my|mt|mr|mb|ml|space-x|space-y)-(.+)$', base_selector)
         if spacing:
             return spacing.group(1) in self.spacing_scale
 
@@ -263,7 +269,7 @@ class ResponsiveGenerator:
             responsive_selector = f"{self.prefix}{breakpoint}\\:{base_selector}"
             
             # Generar CSS responsive
-            responsive_css = f"  .{responsive_selector} {{ {properties} }}"
+            responsive_css = f"  .{responsive_selector}{utility.get('suffix', '')} {{ {properties} }}"
             responsive_utils.append(responsive_css)
         
         return responsive_utils
