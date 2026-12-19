@@ -200,6 +200,13 @@ class KardoCSSConfig:
                 "lightSelectors": [".light", '[data-k-theme="light"]'],
             },
 
+            # Variantes responsivas (v1.7.0): puntos de corte que generan clases
+            # k-{bp}:utilidad. xxl y uhd se suman solo con modules.tv_breakpoints.
+            "responsive": {
+                "breakpoints": ["sm", "md", "lg", "xl", "2xl"],
+                "tv_breakpoints": ["xxl", "uhd"],
+            },
+
             # Sistema de Módulos Opcionales
             "modules": {
                 "container_queries": True,   # Container queries (@container)

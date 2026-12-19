@@ -117,3 +117,20 @@ def test_cli_purge_y_safelist(tmp_path):
     assert r.returncode == 0, r.stderr
     text = out.read_text(encoding="utf-8")
     assert ".k-shadow-md" in text
+
+
+@pytest.mark.parametrize("cls", [
+    r".k-md\:p-8", r".k-md\:mt-4", r".k-lg\:text-xl", r".k-sm\:text-center",
+    r".k-md\:font-bold", r".k-2xl\:px-4",
+])
+def test_variantes_de_reglas_multilinea(css, cls):
+    """v1.7.0: espaciado y texto (reglas de varias líneas) tienen variantes."""
+    assert cls + " {" in css
+
+
+def test_xxl_uhd_solo_con_modulo_tv(css):
+    assert r".k-xxl\:flex" not in css and r".k-uhd\:flex" not in css
+    config = KardoCSSConfig()
+    config.set("modules.tv_breakpoints", True)
+    tv = KardoCSSCompiler(config).compile()
+    assert r".k-xxl\:flex" in tv and r".k-uhd\:flex" in tv

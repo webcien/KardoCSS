@@ -28,7 +28,13 @@ class ResponsiveGenerator:
         """
         self.config = config
         self.prefix = prefix
-        self.breakpoints = config.get("breakpoints", {})
+        all_breakpoints = config.get("breakpoints", {})
+        # v1.7.0: solo los puntos de corte de responsive.breakpoints (sm–2xl por
+        # defecto); xxl y uhd únicamente con el módulo TV activo.
+        enabled = list(config.get("responsive.breakpoints", list(all_breakpoints)))
+        if config.get("modules.tv_breakpoints", False):
+            enabled += list(config.get("responsive.tv_breakpoints", []))
+        self.breakpoints = {k: v for k, v in all_breakpoints.items() if k in enabled}
         
         # Categorías que deben tener variantes responsive
         self.responsive_categories = {
@@ -80,21 +86,56 @@ class ResponsiveGenerator:
         Returns:
             Lista de diccionarios con selector y propiedades
         """
+        # v1.7.0: se recorren reglas completas (de una o varias líneas). Antes se
+        # leía línea por línea y las reglas de varias líneas (espaciado,
+        # tipografía…) se descartaban sin aviso.
+        text = re.sub(r"/\*.*?\*/", "", "\n".join(utilities), flags=re.S)
         parsed = []
-        
-        for line in utilities:
-            line = line.strip()
-            
-            # Ignorar comentarios y líneas vacías
-            if not line or line.startswith("/*") or line.startswith("*/"):
-                continue
-            
-            # Parsear utilidad CSS
-            utility = self._parse_css_line(line)
-            if utility:
-                parsed.append(utility)
-        
+        depth = 0
+        start = 0
+        i = 0
+        n = len(text)
+        while i < n:
+            ch = text[i]
+            if ch == "{":
+                if depth == 0:
+                    head = text[start:i].strip()
+                    end = text.find("}", i)
+                    body = text[i + 1:end]
+                    if "{" not in body:
+                        utility = self._parse_rule(head, body)
+                        if utility:
+                            parsed.append(utility)
+                        i = end
+                        start = end + 1
+                    else:
+                        depth = 1   # @media, @container, @keyframes…: se ignoran
+                else:
+                    depth += 1
+            elif ch == "}":
+                if depth > 0:
+                    depth -= 1
+                    if depth == 0:
+                        start = i + 1
+                else:
+                    start = i + 1
+            i += 1
         return parsed
+
+    def _parse_rule(self, head: str, body: str) -> Dict:
+        """Regla de un solo selector de clase (sin pseudoclases ni combinadores)."""
+        match = re.fullmatch(r"\.([a-zA-Z0-9\-_]+(?:\\[:/.][a-zA-Z0-9\-_]*)*)", head)
+        if not match:
+            return None
+        properties = " ".join(body.split())
+        if not properties:
+            return None
+        selector = match.group(1)
+        return {
+            "selector": selector,
+            "properties": properties,
+            "responsive": self._should_be_responsive(selector),
+        }
     
     def _parse_css_line(self, line: str) -> Dict:
         """

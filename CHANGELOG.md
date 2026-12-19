@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased] - 1.7.0
+
+### Fixed
+- Variantes responsivas de reglas de varias líneas: ahora existen `k-md:p-8`, `k-md:mt-4`,
+  `k-lg:text-xl`, `k-sm:text-center`, `k-md:font-bold`, etc. El generador leía línea por
+  línea y descartaba sin aviso el espaciado y la tipografía.
+- Reglas duplicadas: `k-shadow-*` se generaba dos veces, `@keyframes spin` tenía dos
+  definiciones y había tres bloques `:root` del modo oscuro.
+- CLI: `--purge` se leía pero no se aplicaba. Se añade `--safelist`.
+- Purgado: acepta rutas absolutas y `**` (antes fallaba con `NotImplementedError`).
+
+### Changed
+- **Variantes responsivas solo en `sm`, `md`, `lg`, `xl` y `2xl`.** Las clases `k-xxl:*` y
+  `k-uhd:*` se generan solo con `modules.tv_breakpoints: True`. Configurable con
+  `responsive.breakpoints`. Mantiene el CSS dentro del presupuesto de gzip.
+- Versión en un solo lugar (`kardocss/__init__.py`); `tools/sync_version.py` la copia a
+  `package.json`, `composer.json` y `src/KardoCSS.php`, y `build.py` la ejecuta.
+- El CSS compilado se escribe con fin de línea LF.
+
+### Added
+- `tests/test_build.py` (pytest, `npm test`) y `tools/regression-allow-X.Y.Z.txt` con los
+  cambios previstos de cada versión para `tools/regression-check.php`.
+
+---
+
 ## [1.6.0] - 2026-12-17
 
 ### Added
