@@ -54,11 +54,15 @@ class CSSPurger:
             patterns: List of glob patterns to scan (e.g., ['**/*.html', '**/*.jsx'])
             base_dir: Base directory to start scanning from
         """
-        base_path = Path(base_dir)
+        import glob
         files_scanned = 0
         
         for pattern in patterns:
-            for file_path in base_path.glob(pattern):
+            # v1.7.0: admite rutas absolutas y ** (Path.glob solo aceptaba relativas)
+            if not Path(pattern).is_absolute():
+                pattern = str(Path(base_dir) / pattern)
+            for name in glob.glob(pattern, recursive=True):
+                file_path = Path(name)
                 if file_path.is_file():
                     self._scan_file(file_path)
                     files_scanned += 1

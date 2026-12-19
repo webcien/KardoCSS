@@ -1,0 +1,119 @@
+"""
+Pruebas de KardoCSS (v1.7.0).
+
+Compilan en memoria —nunca escriben en dist/— y comprueban que el CSS
+tiene las clases clave, no repite reglas, respeta el presupuesto en gzip
+y que la versión es la misma en todo el proyecto.
+
+Uso: python -m pytest -q
+"""
+import gzip
+import re
+import subprocess
+import sys
+from collections import Counter
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+import kardocss  # noqa: E402
+from kardocss import KardoCSSCompiler, KardoCSSConfig  # noqa: E402
+
+# Presupuesto en gzip -9 (bytes). Debe coincidir con .github/workflows/size-check.yml
+BUDGET = {"kardocss.css": 30 * 1024, "kardocss.min.css": 26 * 1024}
+
+
+@pytest.fixture(scope="module")
+def css():
+    return KardoCSSCompiler().compile()
+
+
+@pytest.fixture(scope="module")
+def css_min():
+    return KardoCSSCompiler().compile(minify=True)
+
+
+def _rules(text):
+    """(contexto, selector) de cada regla, con los @media/@container como contexto."""
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    out, stack, buf, i = [], [], "", 0
+    while i < len(text):
+        ch = text[i]
+        if ch == "{":
+            head = " ".join(buf.split())
+            buf = ""
+            if head.startswith("@") and not head.startswith(("@font-face", "@page")):
+                stack.append(head)
+            else:
+                end = text.index("}", i)
+                out.append((" > ".join(stack), head))
+                i = end
+        elif ch == "}":
+            if stack:
+                stack.pop()
+            buf = ""
+        else:
+            buf += ch
+        i += 1
+    return out
+
+
+def test_header_lleva_la_version(css):
+    assert f"/* Version: {kardocss.__version__} */" in css.splitlines()[1]
+
+
+@pytest.mark.parametrize("cls", [
+    r".k-container", r".k-flex", r".k-btn", r".k-input", r".k-card",
+    r".k-md\:flex", r".k-md\:w-full", r".k-sr-only", r".k-btn-radius-full",
+])
+def test_clases_clave(css, cls):
+    assert re.search(re.escape(cls) + r"[\s{,:.]", css), cls
+
+
+def test_llaves_equilibradas(css, css_min):
+    for text in (css, css_min):
+        assert text.count("{") == text.count("}")
+
+
+def test_sin_reglas_duplicadas(css):
+    # Dos :root (tokens y variables del modo oscuro) son intencionales.
+    dups = {k: n for k, n in Counter(_rules(css)).items() if n > 1 and k[1] != ":root"}
+    assert not dups, dups
+
+
+@pytest.mark.parametrize("name", list(BUDGET))
+def test_presupuesto_gzip(css, css_min, name):
+    text = css if name == "kardocss.css" else css_min
+    size = len(gzip.compress(text.encode("utf-8"), 9))
+    assert size <= BUDGET[name], f"{name}: {size} bytes gzip > {BUDGET[name]}"
+
+
+def test_version_coherente():
+    r = subprocess.run([sys.executable, str(ROOT / "tools" / "sync_version.py"), "--check"],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_purga(tmp_path):
+    (tmp_path / "a.html").write_text('<div class="k-flex k-md:grid-cols-2">x</div>', encoding="utf-8")
+    purged = KardoCSSCompiler(KardoCSSConfig()).compile(purge=[str(tmp_path / "*.html")])
+    full = KardoCSSCompiler().compile()
+    assert ".k-flex" in purged and r".k-md\:grid-cols-2" in purged
+    assert len(purged) < len(full)
+
+
+def test_cli_purge_y_safelist(tmp_path):
+    (tmp_path / "a.html").write_text('<p class="k-flex">x</p>', encoding="utf-8")
+    out = tmp_path / "out.css"
+    r = subprocess.run(
+        [sys.executable, "-m", "kardocss.cli.build", "-o", str(out),
+         "--purge", str(tmp_path / "*.html"), "--safelist", "k-shadow-*"],
+        cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+        env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8"},
+    )
+    assert r.returncode == 0, r.stderr
+    text = out.read_text(encoding="utf-8")
+    assert ".k-shadow-md" in text

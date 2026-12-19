@@ -23,3 +23,7 @@ src/*.php linguist-detectable
 # Ejemplos
 examples/** linguist-documentation
 
+
+# v1.7.0: el CSS compilado se guarda siempre con LF, así el build de Windows y el de CI coinciden
+dist/*.css text eol=lf
+examples/backend_theme/*.css text eol=lf

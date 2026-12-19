@@ -27,13 +27,13 @@ def build_css():
     # Compilar CSS completo
     print("  📝 Generando kardocss.css...")
     css = compiler.compile()
-    with open('dist/kardocss.css', 'w', encoding='utf-8') as f:
+    with open('dist/kardocss.css', 'w', encoding='utf-8', newline='\n') as f:
         f.write(css)
     
     # Compilar y minificar
     print("  ⚡ Generando kardocss.min.css...")
     css_min = compiler.compile(minify=True)
-    with open('dist/kardocss.min.css', 'w', encoding='utf-8') as f:
+    with open('dist/kardocss.min.css', 'w', encoding='utf-8', newline='\n') as f:
         f.write(css_min)
 
     # Tema de backend (separado del núcleo: paleta/componentes del panel de
@@ -42,7 +42,7 @@ def build_css():
     backend_css = "\n".join(generate_admin_theme(compiler.config, compiler.config.get("prefix", "k-")))
     # v1.3.0: ya no se publica en dist/. El tema de panel vive en el CMS (fuente
     # de verdad); aquí solo queda como ejemplo de cómo tematizar KardoCSS.
-    with open('examples/backend_theme/theme-backend.example.css', 'w', encoding='utf-8') as f:
+    with open('examples/backend_theme/theme-backend.example.css', 'w', encoding='utf-8', newline='\n') as f:
         f.write(backend_css)
     
     # Estadísticas

@@ -1,0 +1,4 @@
+# Cambios previstos de la versión frente a la etiqueta anterior.
+# El nombre del archivo lleva la versión de kardocss/__init__.py (tools/regression-allow-X.Y.Z.txt).
+# Una línea por selector, o "contexto | selector" (p. ej. "@media (min-width: 768px) | .k-md\:p-4").
+# Admite * como comodín. Lo que no aparezca aquí y cambie o falte hace fallar la prueba.

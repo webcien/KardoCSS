@@ -14,7 +14,7 @@
   ],
   "scripts": {
     "build": "python3 build.py",
-    "test": "echo \"No tests yet\" && exit 0"
+    "test": "python3 -m pytest -q"
   },
   "repository": {
     "type": "git",
