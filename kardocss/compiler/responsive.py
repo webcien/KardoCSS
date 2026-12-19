@@ -219,26 +219,8 @@ class ResponsiveGenerator:
         
         return responsive_utils
     
-    def generate_container_responsive(self) -> List[str]:
-        """
-        Genera variantes responsive específicas para el container.
-        
-        Returns:
-            Lista de strings CSS con media queries para container
-        """
-        variants = []
-        
-        container_config = config.get("container", {})
-        max_widths = container_config.get("maxWidth", {})
-        
-        for bp_name, bp_value in self.breakpoints.items():
-            if bp_name in max_widths:
-                max_width = max_widths[bp_name]
-                variants.append(f"@media (min-width: {bp_value}) {{")
-                variants.append(f"  .{self.prefix}container {{ max-width: {max_width}; }}")
-                variants.append("}")
-        
-        return variants
+    # v1.7.0: se retiró generate_container_responsive() (usaba una variable
+    # inexistente); el compilador genera esas reglas en _generate_container_responsive().
 
 
 def generate_responsive_css(

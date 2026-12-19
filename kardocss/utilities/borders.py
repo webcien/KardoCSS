@@ -16,11 +16,7 @@ def generate_border_utilities(config: KardoCSSConfig, prefix: str) -> List[str]:
         class_name = f"{prefix}rounded" if radius_name == "DEFAULT" else f"{prefix}rounded-{radius_name}"
         utilities.append(f".{class_name} {{ border-radius: {radius_value}; }}")
     
-    # Shadows
-    shadows = config.get("shadows", {})
-    for shadow_name, shadow_value in shadows.items():
-        class_name = f"{prefix}shadow" if shadow_name == "DEFAULT" else f"{prefix}shadow-{shadow_name}"
-        utilities.append(f".{class_name} {{ box-shadow: {shadow_value}; }}")
+    # Las sombras (k-shadow-*) se generan solo en effects.py (v1.7.0: antes se duplicaban aquí).
 
     # v1.3.0: anchura y separadores ligados al token --k-border
     utilities.append(f".{prefix}border-0 {{ border-width: 0; }}")

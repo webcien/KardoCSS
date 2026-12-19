@@ -57,6 +57,13 @@ Ejemplos:
     )
     
     parser.add_argument(
+        "--safelist",
+        nargs="+",
+        default=[],
+        help="Clases que el purgado nunca debe quitar (admite comodín *)"
+    )
+    
+    parser.add_argument(
         "-v", "--verbose",
         action="store_true",
         help="Mostrar información detallada"
@@ -75,6 +82,9 @@ Ejemplos:
                 print("📝 Usando configuración por defecto")
             config = KardoCSSConfig()
         
+        if args.safelist:
+            config.set("safelist", list(config.get("safelist", [])) + args.safelist)
+        
         # Crear compilador
         compiler = KardoCSSCompiler(config)
         
@@ -84,7 +94,8 @@ Ejemplos:
         
         compiler.compile_to_file(
             output_path=args.output,
-            minify=args.minify
+            minify=args.minify,
+            purge=args.purge
         )
         
         # Mensaje de éxito

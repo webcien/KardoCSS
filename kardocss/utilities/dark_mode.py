@@ -42,10 +42,8 @@ def generate(config=None) -> str:
   --k-dark-text-secondary: #a0a0a0;
   --k-dark-text-tertiary: #6b7280;
   --k-dark-border: #404040;
-}
 
-/* Dark mode color mappings */
-:root {
+  /* Dark mode color mappings */
   --k-dark-primary: #60a5fa;
   --k-dark-secondary: #a78bfa;
   --k-dark-success: #34d399;
@@ -54,10 +52,8 @@ def generate(config=None) -> str:
   --k-dark-info: #38bdf8;
   --k-dark-light: #f3f4f6;
   --k-dark-dark: #111827;
-}
 
-/* Gray scale for dark mode */
-:root {
+  /* Gray scale for dark mode */
   --k-dark-gray-50: #f9fafb;
   --k-dark-gray-100: #f3f4f6;
   --k-dark-gray-200: #e5e7eb;

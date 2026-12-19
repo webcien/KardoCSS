@@ -1,5 +1,5 @@
 /* KardoCSS - Framework CSS Mobile-First */
-/* Version: 1.5.0 - Componentes k-card, k-alert, k-table y k-chip */
+/* Version: 1.6.0 */
 
 /* Base Styles */
 *, *::before, *::after {
@@ -1260,13 +1260,6 @@ input, button, textarea, select {
 .k-rounded-xl { border-radius: 0.75rem; }
 .k-rounded-2xl { border-radius: 1rem; }
 .k-rounded-full { border-radius: 9999px; }
-.k-shadow-none { box-shadow: none; }
-.k-shadow-sm { box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
-.k-shadow { box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06); }
-.k-shadow-md { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); }
-.k-shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
-.k-shadow-xl { box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
-.k-shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); }
 .k-border-0 { border-width: 0; }
 .k-border-t { border-top: 1px solid var(--k-border); }
 .k-border-b { border-bottom: 1px solid var(--k-border); }
@@ -2998,9 +2991,7 @@ input, button, textarea, select {
     animation: spin 0.8s linear infinite;
 }
 
-@keyframes spin {
-    to { transform: rotate(360deg); }
-}
+/* @keyframes spin: definido en effects.py (v1.7.0: se quitó el duplicado). */
 
 .spinner-sm {
     width: 1rem;
@@ -3324,10 +3315,8 @@ input, button, textarea, select {
   --k-dark-text-secondary: #a0a0a0;
   --k-dark-text-tertiary: #6b7280;
   --k-dark-border: #404040;
-}
 
-/* Dark mode color mappings */
-:root {
+  /* Dark mode color mappings */
   --k-dark-primary: #60a5fa;
   --k-dark-secondary: #a78bfa;
   --k-dark-success: #34d399;
@@ -3336,10 +3325,8 @@ input, button, textarea, select {
   --k-dark-info: #38bdf8;
   --k-dark-light: #f3f4f6;
   --k-dark-dark: #111827;
-}
 
-/* Gray scale for dark mode */
-:root {
+  /* Gray scale for dark mode */
   --k-dark-gray-50: #f9fafb;
   --k-dark-gray-100: #f3f4f6;
   --k-dark-gray-200: #e5e7eb;

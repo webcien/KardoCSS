@@ -4,7 +4,6 @@ KardoCSS - Framework CSS 100% Mobile-First
 Un framework CSS utility-first diseñado para KardoCore pero completamente
 independiente y utilizable en cualquier proyecto web.
 
-Versión: 1.2.0
 Licencia: MIT
 Autor: Juan Quezada
 """

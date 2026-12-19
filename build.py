@@ -12,6 +12,11 @@ import sys
 def build_css():
     """Compilar CSS y guardar en dist/"""
     print("🔨 Compilando KardoCSS...")
+
+    # v1.7.0: la versión de kardocss/__init__.py se copia a package.json,
+    # composer.json y src/KardoCSS.php antes de compilar.
+    import subprocess
+    subprocess.run([sys.executable, os.path.join('tools', 'sync_version.py')], check=True)
     
     # Crear directorio dist
     os.makedirs('dist', exist_ok=True)

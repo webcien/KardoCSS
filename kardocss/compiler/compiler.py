@@ -6,6 +6,7 @@ Optimizado para rendimiento y tamaño de archivo.
 """
 
 from typing import List, Dict, Any
+import kardocss
 from kardocss.core.config import KardoCSSConfig
 from kardocss.utilities.tokens import generate_tokens
 from kardocss.utilities.spacing import generate_spacing_utilities
@@ -82,7 +83,7 @@ class KardoCSSCompiler:
         """Genera estilos base (reset, normalize, etc.)."""
         self.base_styles = [
             "/* KardoCSS - Framework CSS Mobile-First */",
-            "/* Version: 1.5.0 - Componentes k-card, k-alert, k-table y k-chip */",
+            f"/* Version: {kardocss.__version__} */",
             "",
             "/* Base Styles */",
             "*, *::before, *::after {",
@@ -252,8 +253,8 @@ class KardoCSSCompiler:
         purger = CSSPurger(css)
         purger.scan_files(files)
         
-        # Safelist: clases que siempre deben mantenerse
-        safelist = [
+        # Safelist: clases que siempre deben mantenerse (más las de config "safelist")
+        safelist = list(self.config.get("safelist", [])) + [
             'k-container',
             'k-btn',
             'k-input',
@@ -292,15 +293,16 @@ class KardoCSSCompiler:
         
         return css.strip()
     
-    def compile_to_file(self, output_path: str, minify: bool = False) -> None:
+    def compile_to_file(self, output_path: str, minify: bool = False, purge: List[str] = None) -> None:
         """
         Compila y guarda el CSS en un archivo.
         
         Args:
             output_path: Path del archivo de salida
             minify: Si debe minificar el CSS
+            purge: Patrones glob de archivos a escanear para purgar (opcional)
         """
-        css = self.compile(minify=minify)
+        css = self.compile(minify=minify, purge=purge)
         
         with open(output_path, 'w', encoding='utf-8') as f:
             f.write(css)
