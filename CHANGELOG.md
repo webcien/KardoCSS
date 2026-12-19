@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased] - 1.7.0
+## [1.7.0] - 2026-12-18
 
 ### Fixed
 - Variantes responsivas de reglas de varias líneas: ahora existen `k-md:p-8`, `k-md:mt-4`,
@@ -193,7 +193,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Config system supports nested module configuration
 - **Container Queries Module**: Now optional, enabled by default
   - New utility classes: `k-cq-{breakpoint}:{utility}`
-  - 4 breakpoints: sm (320px), md (640px), lg (960px), xl (1280px)
+  - 4 breakpoints: sm (384px), md (512px), lg (768px), xl (1024px) (corrected in 1.7.0)
   - Support for display, flex, grid, text, padding, and gap utilities
   - Named containers: `k-container-card`, `k-container-sidebar`, `k-container-main`
   - Container types: `k-container-inline-size`, `k-container-size`, `k-container-normal`

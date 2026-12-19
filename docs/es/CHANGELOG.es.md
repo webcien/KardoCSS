@@ -5,6 +5,168 @@ Todos los cambios notables en KardoCSS serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.7.0] - 2026-12-18
+
+### Fixed
+- Variantes responsivas de reglas de varias líneas: ahora existen `k-md:p-8`, `k-md:mt-4`,
+  `k-lg:text-xl`, `k-sm:text-center`, `k-md:font-bold`, etc. El generador leía línea por
+  línea y descartaba sin aviso el espaciado y la tipografía.
+- Reglas duplicadas: `k-shadow-*` se generaba dos veces, `@keyframes spin` tenía dos
+  definiciones y había tres bloques `:root` del modo oscuro.
+- CLI: `--purge` se leía pero no se aplicaba. Se añade `--safelist`.
+- Purgado: acepta rutas absolutas y `**` (antes fallaba con `NotImplementedError`). Ahora
+  compara clases exactas (antes `k-p-4` conservaba `k-px-4` y `k-p-40`), purga dentro de
+  `@media` y `@container`, reconoce fracciones (`k-w-1/2`), componentes sin prefijo y el
+  prefijo de la configuración.
+
+### Deprecated
+- Clases sin prefijo (`.btn*`, `.card*`, `.alert*`, `.table`, `.modal*`, `.navbar*`, `.tabs`,
+  `.tab`, `.progress*`, `.dropdown*`, `.pagination`, `.sidebar*`, `.hero-*`, `.spinner*` y
+  otras): chocan con Bootstrap y con temas de WordPress. Usa las versiones `k-*`; se retirarán
+  en una versión mayor. `legacy: False` ya las omite.
+
+### Changed
+- **Variantes responsivas solo en `sm`, `md`, `lg`, `xl` y `2xl`.** Las clases `k-xxl:*` y
+  `k-uhd:*` se generan solo con `modules.tv_breakpoints: True`. Configurable con
+  `responsive.breakpoints`. Mantiene el CSS dentro del presupuesto de gzip.
+- Las variantes responsivas de padding y margin usan la escala 0, 1, 2, 4, 6, 8, 12, 16 y `auto`
+  (`responsive.spacing_scale`). La escala base completa sigue igual.
+- Versión en un solo lugar (`kardocss/__init__.py`); `tools/sync_version.py` la copia a
+  `package.json`, `composer.json` y `src/KardoCSS.php`, y `build.py` la ejecuta.
+- El CSS compilado se escribe con fin de línea LF.
+- **`--k-primary` pasa de `#3b82f6` a `#356ae6`** (4.82:1 con texto blanco; antes 3.68:1, no
+  cumplía WCAG AA). `--k-primary-hover` pasa a `#2a55c9`. Para el color anterior, redefine
+  `--k-primary` en tu tema.
+- Contraste (WCAG AA): `--k-danger` pasa a `#dc2626` (4.83:1) y `--k-info` a `#2563eb` (5.17:1).
+  `k-btn-success` usa texto `--k-success-text`. `k-badge-*` usa las variables con texto legible.
+- `k-bg-*`, `k-text-*` y `k-border-*` de primary, success, warning, danger e info usan las
+  variables del tema (antes colores fijos). `k-text-success/warning/info` usan `--k-*-soft-text`.
+- Los campos (`k-input`, `k-textarea`, `k-select`) usan el borde `--k-input-border` y
+  transiciones solo de color, borde y sombra (antes `transition: all`).
+- `k-checkbox` y `k-radio` usan `accent-color` (el borde y el fondo anteriores no se aplicaban).
+- `k-input-sm` mide 16 px en móvil para evitar el zoom de iOS; 14 px desde `sm`.
+- `k-form-row` es mobile-first: una columna por defecto y fila desde 768 px.
+- Modo oscuro: también cambian `--k-danger`, `--k-info` y los fondos y textos suaves de estado.
+- `body` usa `--k-font-sans`, `--k-font-size-base`, `--k-line-height`, `--k-text` y `--k-bg`.
+  El color del texto pasa de `#212529` a `--k-text` (`#111827`) y el fondo cambia con el modo oscuro.
+
+### Added
+- Variables de diseño: `--k-font-sans`, `--k-font-mono`, `--k-font-size-base`,
+  `--k-line-height`, `--k-focus` (contorno de foco sólido, 6.7:1), `--k-input-border`
+  (`#858d95`, ≥ 3:1 en blanco, `--k-surface-2` y `--k-surface-3`) y `--k-touch-target` (44 px).
+- Modo oscuro de las variables semánticas (`--k-bg`, `--k-surface*`, `--k-text*`, `--k-border`,
+  `--k-input-border`, `--k-primary*`, `--k-focus*`) en `prefers-color-scheme: dark` (salvo
+  `.light`), `.dark` y `[data-k-theme="dark"]`: los componentes con variables cambian solos.
+- Foco visible (WCAG 2.4.7): `:focus-visible` con contorno sólido `--k-focus` en `k-input`,
+  `k-textarea`, `k-select`, `k-btn`, `k-checkbox`, `k-radio` y `k-switch`; `Highlight` en modo de
+  alto contraste (`forced-colors`). Nueva clase `k-focus-ring` para cualquier elemento.
+- `aria-invalid="true"` en `k-input`, `k-textarea` y `k-select` se ve como `k-input-error`.
+- `k-btn-warning` (texto `--k-warning-text`).
+- Utilidades mobile (`kardocss/utilities/mobile.py`): `k-h-dvh`, `k-min-h-dvh`, `k-h-svh`,
+  `k-min-h-svh`; zonas seguras `k-pt/pb/pl/pr/px-safe`; `k-touch-target` (44 px), `-sm` y `-lg`;
+  `k-scroll-mt-*`, `k-scroll-smooth`, `k-overscroll-*`; `k-touch-*` (`touch-action`),
+  `k-no-callout`, `k-cursor-grab/grabbing`; carrusel `k-scroll-x` y `k-snap-x/y/start/center`;
+  arrastre `k-drag-handle`, `k-dragging`, `k-drop-target`, `k-drop-indicator`; botón flotante
+  `k-fab` con zona segura.
+- `k-order-first`, `k-order-last`, `k-order-none`, `k-order-1` … `k-order-6`; `k-space-x-*` y
+  `k-space-y-*` (0–12); `k-leading-none/tight/snug/normal/relaxed/loose`. Con variantes
+  responsivas, igual que la posición (`k-sticky k-md:static`).
+- Opciones de compilación para incrustar KardoCSS (`config` o CLI):
+  `scope` / `--scope .kf-root` antepone un contenedor a todas las reglas (`:root` y `body`
+  pasan al contenedor; `.dark` y `data-k-theme` se quedan delante); `layer` / `--layer kardo`
+  envuelve la salida en `@layer`; `base: False` / `--no-base` omite el reinicio;
+  `legacy: False` / `--no-legacy` omite las clases sin prefijo; `--only clases.txt` emite solo
+  las clases listadas y sus variantes.
+- Alias con prefijo de los componentes heredados: `k-tabs`, `k-tab`, `k-progress`,
+  `k-progress-bar`, `k-modal` y `k-modal-*`, `k-dropdown*`, `k-pagination`, `k-spinner*`,
+  `k-navbar*`, `k-nav-link`, `k-sidebar*`.
+- **Módulo de formularios** (`modules.forms`), también publicado como `dist/kardocss.forms.css`
+  para cargarlo junto al núcleo: `k-option-card` (radio o casilla grande, con `:has(:checked)`),
+  `k-range`, `k-rating` y `k-rating-item` (estrellas o NPS), `k-stepper` y `k-step-active/done`,
+  `k-toast` y `k-toast-region`, hoja inferior `k-sheet`, `k-sheet-backdrop` y `k-sheet-handle`,
+  `k-dialog` para `<dialog>`, `k-skeleton` y `k-skeleton-text`, `k-input-date`, y `k-checklist`,
+  `k-check-label` y `k-check-input` (antes en `kardo-nav.css`).
+- `k-btn-icon` (área táctil de 44 px y foco visible), `k-note` y `k-panel-title` en el núcleo,
+  con variables (antes en `dist/kardo-nav.css`, que se retira).
+- Archivos de `dist/`: `kardocss.css` (núcleo), `kardocss.forms.css` (módulo) y
+  `kardocss.full.css` (núcleo + formularios + puntos de corte TV), cada uno minificado y con su
+  propio límite de tamaño en CI.
+- `tests/test_build.py` (pytest, `npm test`) y `tools/regression-allow-X.Y.Z.txt` con los
+  cambios previstos de cada versión para `tools/regression-check.php`.
+
+---
+
+## [1.6.0] - 2026-12-17
+
+### Added
+- Radio de borde por botón: `.k-btn-radius-none`, `-sm` (0.25rem), `-md` (0.5rem), `-lg` (1rem),
+  `-xl` (1.5rem) y `-full` (9999px), para `.btn` y `.k-btn`. Se escriben con dos clases
+  (`.btn.k-btn-radius-*`), así prevalecen sobre el radio propio del botón, sobre
+  `--k-btn-radius` y sobre las variantes que un tema defina con una sola clase. Permiten
+  elegir el radio de un botón concreto sin estilos en línea (`style=""`).
+
+## [1.5.0] - 2026-11-13
+
+### Added
+- Componentes con prefijo `k-`, siguiendo la convención actual del framework: `.k-card` y
+  `.k-card-header`; `.k-alert` con `.k-alert-error`, `.k-alert-success`, `.k-alert-warning` y
+  `.k-alert-info`; `.k-table`; `.k-chip`. Solo usan tokens; los avisos derivan sus colores del
+  color semántico con `color-mix`, así funcionan en modo claro y oscuro (los tokens `--k-*-soft`
+  no tienen variante oscura). Los nombres heredados sin prefijo (`.card`, `.alert`, `.table`)
+  no cambian.
+
+### Fixed
+- Clases de fracciones (`.k-w-1\/2`, `.k-h-1\/3`…): la barra se escapa en el selector. Sin
+  escapar el selector no era válido y el navegador descartaba la regla. Se retiran las fracciones
+  duplicadas (2/4, 3/6, 6/12…), que nunca llegaron a funcionar por ese motivo.
+- Alturas de la escala de espaciado (`.k-h-0` … `.k-h-32`): la reescritura de las fracciones las
+  había eliminado por error; se restauran.
+
+### Changed
+- CI: los límites de tamaño se miden en gzip (`gzip -9`), que es lo que se transfiere: 30 KB para
+  `kardocss.css` y 26 KB para `kardocss.min.css`. El tamaño sin comprimir solo se informa.
+
+---
+## [1.4.0] - 2026-11-13
+
+### Added
+- `.k-btn-ghost`: botón fantasma, sin fondo ni borde visibles (borde transparente de 1px
+  para alinearse con los botones con borde) y fondo suave (`--k-primary-soft`) al pasar.
+- `.k-btn-danger.k-btn-ghost`: variante de peligro que conserva el rojo, con fondo rojo
+  translúcido al pasar, válido en modo claro y oscuro.
+
+### Changed
+- Versión alineada a 1.4.0 en `package.json`, `composer.json`, `setup.py`,
+  `kardocss/__init__.py` y la cabecera compilada (las tres intermedias seguían en 1.2.0).
+
+---
+## [1.3.0] - 2026-11-13
+
+### Añadido
+- Utilidades de accesibilidad: `k-sr-only`, `k-not-sr-only` (con variantes responsivas) y `k-sr-only-focusable`.
+- Modo oscuro por atributo: las utilidades `dark:` y `color-scheme` también responden a `data-k-theme="dark"`.
+- Utilidades: `k-text-muted`, `k-bg-transparent`, `k-border-0`, `k-border-t`, `k-border-b`, `k-truncate`,
+  `k-whitespace-nowrap`, `k-whitespace-normal`, `k-break-words`, `k-underline`, `k-no-underline`, `k-list-none`.
+- `tools/regression-check.php` y `tools/verify-1.3.cjs` con `examples/v1.3-utilidades.html`.
+
+### Corregido
+- Elegir claro (`.light` o `data-k-theme="light"`) anula también la preferencia oscura del sistema en las utilidades `dark:`.
+
+### Cambiado
+- El tema del panel de administración ya no se publica en `dist/`; queda como ejemplo en `examples/backend_theme/`.
+
+---
+
+## [1.2.0] - 2025-11-09
+
+### Añadido
+- Sistema de módulos opcionales (`modules.*`) y módulo de consultas de contenedor (`k-cq-{bp}:…`,
+  puntos de corte de 384, 512, 768 y 1024 px).
+- Comprobación de tamaño en CI y flujo de compilación y pruebas.
+- Preparación del módulo de puntos de corte TV.
+
+---
+
 ## [1.1.2] - 2025-11-07
 
 ### 📦 Nuevas Características

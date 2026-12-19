@@ -4,7 +4,17 @@
 
 KardoCSS es un framework CSS utility-first inspirado en Tailwind, pero diseñado para ser más ligero, modular y fácil de personalizar. Perfecto para proyectos que necesitan un CSS minimalista sin sacrificar funcionalidad.
 
-## 🆕 Novedades en v1.1.1
+## 🆕 Novedades en v1.7.0
+
+- 📱 **Espaciado y texto responsivos** - Ya existen `k-md:p-8`, `k-lg:text-xl` y `k-sm:text-center`, además de `k-order-*`, `k-space-x/y-*`, `k-leading-*` y posición responsiva (`k-sticky k-md:static`).
+- ♿ **Accesible por defecto** - Foco visible (`:focus-visible`), colores AA (`--k-primary: #356ae6`), bordes de campo de 3:1 y estilos para `aria-invalid`.
+- 🌓 **Modo oscuro con variables** - Las variables semánticas (`--k-bg`, `--k-text`, `--k-primary`…) cambian solas y los componentes las siguen.
+- 👆 **Utilidades móviles** - `k-h-dvh`, zonas seguras (`k-pb-safe`), áreas táctiles de 44 px, `touch-action`, arrastrar y soltar, `k-fab`.
+- 🧩 **Módulo de formularios** - `dist/kardocss.forms.css`: tarjetas de opción, rango, valoración/NPS, pasos, avisos, hoja inferior, `<dialog>` y esqueletos.
+- 🔌 **Compilación para incrustar** - `--scope .mi-raiz`, `--layer kardo`, `--no-base`, `--no-legacy`, `--only clases.txt` y purgado exacto.
+- Los cambios visuales (colores) y las clases sin prefijo obsoletas están en el [CHANGELOG](./CHANGELOG.es.md).
+
+### Novedades en v1.1.1
 
 - ✨ **Transiciones Mejoradas** - Nuevas utilidades: `k-transition-none`, `k-delay-*`, `k-ease-bounce`, `k-ease-back-*` ([Issue #1](https://github.com/webcien/KardoCSS/issues/1))
 - 📦 **Disponible en Composer** - Ahora puedes instalar KardoCSS en proyectos PHP con `composer require webcien/kardocss`
@@ -21,7 +31,7 @@ KardoCSS es un framework CSS utility-first inspirado en Tailwind, pero diseñado
 ## ✨ Características
 
 - 🎯 **Utility-first** - Clases utilitarias con prefijo `k-`
-- 🚀 **Responsive Completo** - Variantes responsive (`sm:`, `md:`, `lg:`, `xl:`, `2xl:`)
+- 🚀 **Responsive Completo** - Variantes responsive (`k-sm:`, `k-md:`, `k-lg:`, `k-xl:`, `k-2xl:`)
 - 📱 **Mobile-first** - Diseño responsive desde el inicio
 - ⚡ **Ultra-ligero** - 98.4 KB minificado completo, ~8-12 KB con PurgeCSS
 - 🌓 **Dark Mode** - Modo oscuro automático y manual integrado

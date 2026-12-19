@@ -16,18 +16,23 @@ KardoCSS is a utility-first CSS framework inspired by Tailwind, but designed to 
 
 ---
 
-### 🚀 What's New in v1.2.0
+### 🚀 What's New in v1.7.0
+
+- 📱 **Responsive spacing and text** - `k-md:p-8`, `k-lg:text-xl`, `k-sm:text-center` now exist, plus `k-order-*`, `k-space-x/y-*`, `k-leading-*` and responsive position (`k-sticky k-md:static`).
+- ♿ **Accessible by default** - Visible focus (`:focus-visible`), WCAG AA colors (`--k-primary: #356ae6`), 3:1 form borders, `aria-invalid` styles.
+- 🌓 **Themeable dark mode** - Semantic tokens (`--k-bg`, `--k-text`, `--k-primary`…) switch automatically; components follow.
+- 👆 **Mobile utilities** - `k-h-dvh`, safe areas (`k-pb-safe`), 44 px touch targets, `touch-action`, drag & drop, `k-fab`.
+- 🧩 **Forms module** - `dist/kardocss.forms.css`: option cards, range, rating/NPS, stepper, toast, bottom sheet, `<dialog>`, skeletons.
+- 🔌 **Embeddable builds** - `--scope .my-root`, `--layer kardo`, `--no-base`, `--no-legacy`, `--only classes.txt`, exact purge.
+- See [CHANGELOG.md](./CHANGELOG.md) for breaking visual changes (colors) and deprecations (unprefixed classes).
+
+### v1.2.0
 
 - ✨ **Optional Modules System** - Keep the core lightweight and opt-in to advanced features.
 - ✨ **Container Queries** - Now an optional module, enabled by default.
 - ⚙️ **CI/CD Size Check** - Automatic size verification to keep the framework lightweight.
 - 📺 **KardoTV Ready** - Architecture prepared for the upcoming TV breakpoints module (v1.3.0).
 ### Previous Updates
-
-- ✨ **npm Support** - KardoCSS is now available on npm!
-- 🇬🇧 **English Documentation** - All documentation is now primarily in English.
-- ✨ **Enhanced Transitions** - New utilities: `k-transition-none`, `k-delay-*`, `k-ease-bounce`, `k-ease-back-*` (from [Issue #1](https://github.com/webcien/KardoCSS/issues/1))
-- 📦 **Composer Support** - Install KardoCSS in PHP projects with `composer require webcien/kardocss`
 
 - ✨ **npm Support** - KardoCSS is now available on npm!
 - 🇬🇧 **English Documentation** - All documentation is now primarily in English.
