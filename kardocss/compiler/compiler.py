@@ -16,6 +16,7 @@ from kardocss.utilities.layout import generate_layout_utilities
 from kardocss.utilities.borders import generate_border_utilities
 from kardocss.utilities.sizing import generate_sizing_utilities
 from kardocss.utilities.accessibility import generate_accessibility_utilities
+from kardocss.utilities.mobile import generate_mobile_utilities
 from kardocss.utilities.forms import generate_form_utilities
 from kardocss.utilities.badges import generate_badge_utilities
 from kardocss.utilities.gradients import generate_gradient_utilities
@@ -146,6 +147,9 @@ class KardoCSSCompiler:
 
         # Accessibility (sr-only, focusable)
         utilities.extend(generate_accessibility_utilities(self.config, prefix))
+
+        # Mobile (v1.7.0): dvh, zonas seguras, áreas táctiles, gestos y arrastre
+        utilities.extend(generate_mobile_utilities(self.config, prefix))
         
         # Forms (inputs, buttons, etc.)
         utilities.append(generate_form_utilities())

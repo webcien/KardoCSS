@@ -134,3 +134,16 @@ def test_xxl_uhd_solo_con_modulo_tv(css):
     config.set("modules.tv_breakpoints", True)
     tv = KardoCSSCompiler(config).compile()
     assert r".k-xxl\:flex" in tv and r".k-uhd\:flex" in tv
+
+
+def test_escala_reducida_de_espaciado(css):
+    assert r".k-md\:p-4 {" in css and r".k-md\:mx-auto {" in css
+    assert r".k-md\:p-3 {" not in css and r".k-md\:mt-32 {" not in css
+
+
+@pytest.mark.parametrize("cls", [
+    ".k-h-dvh", ".k-pb-safe", ".k-touch-target", ".k-scroll-mt-16", ".k-touch-manipulation",
+    ".k-drag-handle", ".k-drop-indicator", ".k-fab", ".k-scroll-x", ".k-no-callout",
+])
+def test_utilidades_mobile(css, cls):
+    assert cls + " {" in css

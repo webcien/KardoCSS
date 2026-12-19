@@ -35,6 +35,9 @@ class ResponsiveGenerator:
         if config.get("modules.tv_breakpoints", False):
             enabled += list(config.get("responsive.tv_breakpoints", []))
         self.breakpoints = {k: v for k, v in all_breakpoints.items() if k in enabled}
+        # v1.7.0: escala reducida para las variantes de padding y margin
+        self.spacing_scale = set(str(v) for v in config.get(
+            "responsive.spacing_scale", ["0", "1", "2", "4", "6", "8", "12", "16", "auto"]))
         
         # Categorías que deben tener variantes responsive
         self.responsive_categories = {
@@ -214,6 +217,11 @@ class ResponsiveGenerator:
             r'^(not-)?sr-only$',
         ]
         
+        # Padding y margin: solo los valores de responsive.spacing_scale
+        spacing = re.match(r'^-?(?:p|px|py|pt|pr|pb|pl|m|mx|my|mt|mr|mb|ml)-(.+)$', base_selector)
+        if spacing:
+            return spacing.group(1) in self.spacing_scale
+
         # Verificar si coincide con algún patrón
         for pattern in responsive_patterns:
             if re.match(pattern, base_selector):

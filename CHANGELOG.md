@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Variantes responsivas solo en `sm`, `md`, `lg`, `xl` y `2xl`.** Las clases `k-xxl:*` y
   `k-uhd:*` se generan solo con `modules.tv_breakpoints: True`. Configurable con
   `responsive.breakpoints`. Mantiene el CSS dentro del presupuesto de gzip.
+- Las variantes responsivas de padding y margin usan la escala 0, 1, 2, 4, 6, 8, 12, 16 y `auto`
+  (`responsive.spacing_scale`). La escala base completa sigue igual.
 - Versión en un solo lugar (`kardocss/__init__.py`); `tools/sync_version.py` la copia a
   `package.json`, `composer.json` y `src/KardoCSS.php`, y `build.py` la ejecuta.
 - El CSS compilado se escribe con fin de línea LF.
@@ -53,6 +55,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   alto contraste (`forced-colors`). Nueva clase `k-focus-ring` para cualquier elemento.
 - `aria-invalid="true"` en `k-input`, `k-textarea` y `k-select` se ve como `k-input-error`.
 - `k-btn-warning` (texto `--k-warning-text`).
+- Utilidades mobile (`kardocss/utilities/mobile.py`): `k-h-dvh`, `k-min-h-dvh`, `k-h-svh`,
+  `k-min-h-svh`; zonas seguras `k-pt/pb/pl/pr/px-safe`; `k-touch-target` (44 px), `-sm` y `-lg`;
+  `k-scroll-mt-*`, `k-scroll-smooth`, `k-overscroll-*`; `k-touch-*` (`touch-action`),
+  `k-no-callout`, `k-cursor-grab/grabbing`; carrusel `k-scroll-x` y `k-snap-x/y/start/center`;
+  arrastre `k-drag-handle`, `k-dragging`, `k-drop-target`, `k-drop-indicator`; botón flotante
+  `k-fab` con zona segura.
 - `tests/test_build.py` (pytest, `npm test`) y `tools/regression-allow-X.Y.Z.txt` con los
   cambios previstos de cada versión para `tools/regression-check.php`.
 

@@ -205,6 +205,9 @@ class KardoCSSConfig:
             "responsive": {
                 "breakpoints": ["sm", "md", "lg", "xl", "2xl"],
                 "tv_breakpoints": ["xxl", "uhd"],
+                # Valores de padding/margin con variante responsiva (k-md:p-4…).
+                # La escala base completa sigue disponible sin prefijo de punto de corte.
+                "spacing_scale": ["0", "1", "2", "4", "6", "8", "12", "16", "auto"],
             },
 
             # Sistema de Módulos Opcionales
