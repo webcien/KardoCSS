@@ -57,6 +57,10 @@ Thumbs.db
 # Permitir archivos CSS pre-compilados en dist/
 !dist/kardocss.css
 !dist/kardocss.min.css
+!dist/kardocss.forms.css
+!dist/kardocss.forms.min.css
+!dist/kardocss.full.css
+!dist/kardocss.full.min.css
 
 # Ignorar otros archivos en dist/
 dist/*.whl

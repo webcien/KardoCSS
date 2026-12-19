@@ -9,6 +9,10 @@
   "files": [
     "dist/kardocss.css",
     "dist/kardocss.min.css",
+    "dist/kardocss.forms.css",
+    "dist/kardocss.forms.min.css",
+    "dist/kardocss.full.css",
+    "dist/kardocss.full.min.css",
     "README.md",
     "LICENSE"
   ],

@@ -36,6 +36,23 @@ def build_css():
     with open('dist/kardocss.min.css', 'w', encoding='utf-8', newline='\n') as f:
         f.write(css_min)
 
+    # v1.7.0: módulo de formularios aparte y paquete completo (núcleo + formularios + TV)
+    outputs = {}
+    print("  🧩 Generando kardocss.forms.css...")
+    outputs['kardocss.forms.css'] = compiler.compile_module('forms')
+    outputs['kardocss.forms.min.css'] = compiler.compile_module('forms', minify=True)
+    print("  📚 Generando kardocss.full.css...")
+    from kardocss import KardoCSSConfig
+    full_config = KardoCSSConfig()
+    full_config.set('modules.forms', True)
+    full_config.set('modules.tv_breakpoints', True)
+    full = KardoCSSCompiler(full_config)
+    outputs['kardocss.full.css'] = full.compile()
+    outputs['kardocss.full.min.css'] = full.compile(minify=True)
+    for name, text in outputs.items():
+        with open(os.path.join('dist', name), 'w', encoding='utf-8', newline='\n') as f:
+            f.write(text)
+
     # Tema de backend (separado del núcleo: paleta/componentes del panel de
     # administración de CEC, que ya NO forman parte del framework agnóstico).
     print("  🎨 Generando examples/backend_theme/theme-backend.example.css ...")
@@ -54,6 +71,8 @@ def build_css():
     print(f"  📦 kardocss.css: {css_size_kb:.1f} KB")
     print(f"  📦 kardocss.min.css: {css_min_size_kb:.1f} KB")
     print(f"  💾 Reducción: {reduction:.1f}%")
+    for name, text in outputs.items():
+        print(f"  📦 {name}: {len(text) / 1024:.1f} KB")
     print(f"  🎨 theme-backend.example.css: {len(backend_css) / 1024:.1f} KB")
     print(f"\n📁 Archivos guardados en: dist/")
     

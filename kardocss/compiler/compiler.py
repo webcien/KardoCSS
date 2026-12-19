@@ -18,6 +18,7 @@ from kardocss.utilities.borders import generate_border_utilities
 from kardocss.utilities.sizing import generate_sizing_utilities
 from kardocss.utilities.accessibility import generate_accessibility_utilities
 from kardocss.utilities.mobile import generate_mobile_utilities
+from kardocss.utilities.forms_module import generate_forms_module
 from kardocss.utilities.forms import generate_form_utilities
 from kardocss.utilities.badges import generate_badge_utilities
 from kardocss.utilities.gradients import generate_gradient_utilities
@@ -179,6 +180,10 @@ class KardoCSSCompiler:
         
         # Forms (inputs, buttons, etc.)
         utilities.append(generate_form_utilities())
+
+        # Módulo de formularios (v1.7.0, opcional): también en dist/kardocss.forms.css
+        if self.config.get("modules.forms", False):
+            utilities.extend(generate_forms_module(self.config, prefix))
         
         # Badges
         utilities.append(generate_badge_utilities(self.config))
@@ -303,6 +308,29 @@ class KardoCSSCompiler:
         
         return purger.purge(keep_base_styles=True)
     
+    def compile_module(self, name: str, minify: bool = False) -> str:
+        """
+        Compila solo un módulo opcional (v1.7.0), para cargarlo junto al núcleo:
+        <link href="kardocss.css"> + <link href="kardocss.forms.css">.
+        """
+        prefix = self.config.get("prefix", "k-")
+        generators = {"forms": generate_forms_module}
+        if name not in generators:
+            raise ValueError(f"Módulo desconocido: {name}")
+        css = "\n".join([
+            f"/* KardoCSS {kardocss.__version__} — módulo {name} (requiere kardocss.css) */",
+            *generators[name](self.config, prefix),
+        ])
+        scope = self.config.get("scope")
+        if scope:
+            from kardocss.compiler.transform import apply_scope
+            css = apply_scope(css, scope, [])
+        layer = self.config.get("layer")
+        if layer:
+            from kardocss.compiler.transform import wrap_layer
+            css = wrap_layer(css, layer)
+        return self._minify(css) if minify else css
+
     def _keep_only(self, css: str, classes: List[str]) -> str:
         """Conserva solo las clases listadas (y sus variantes k-md:…, dark:…)."""
         from kardocss.compiler.purge import CSSPurger

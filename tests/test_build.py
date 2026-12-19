@@ -203,3 +203,19 @@ def test_scope_y_layer():
     assert ".kf-root {" in css                      # :root y body pasan al contenedor
     assert ".dark .kf-root .dark\\:k-bg-primary" in css
     assert "\nbody {" not in css and "\n:root {" not in css
+
+
+def test_modulo_forms_aparte(css):
+    assert ".k-option-card {" not in css            # no va en el núcleo
+    forms = KardoCSSCompiler().compile_module("forms")
+    for cls in ("option-card", "range", "rating", "stepper", "step-done", "toast", "sheet",
+                "dialog", "skeleton", "input-date", "checklist", "check-input", "check-label"):
+        assert f".k-{cls}" in forms, cls
+    full = KardoCSSCompiler(_compile(**{"modules.forms": True})).compile()
+    assert ".k-option-card {" in full
+    assert len(gzip.compress(forms.encode(), 9)) <= 4 * 1024
+
+
+@pytest.mark.parametrize("cls", [".k-btn-icon {", ".k-note {", ".k-panel-title {"])
+def test_clases_de_kardo_nav_en_el_nucleo(css, cls):
+    assert cls in css

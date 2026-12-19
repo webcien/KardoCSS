@@ -82,6 +82,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Alias con prefijo de los componentes heredados: `k-tabs`, `k-tab`, `k-progress`,
   `k-progress-bar`, `k-modal` y `k-modal-*`, `k-dropdown*`, `k-pagination`, `k-spinner*`,
   `k-navbar*`, `k-nav-link`, `k-sidebar*`.
+- **Módulo de formularios** (`modules.forms`), también publicado como `dist/kardocss.forms.css`
+  para cargarlo junto al núcleo: `k-option-card` (radio o casilla grande, con `:has(:checked)`),
+  `k-range`, `k-rating` y `k-rating-item` (estrellas o NPS), `k-stepper` y `k-step-active/done`,
+  `k-toast` y `k-toast-region`, hoja inferior `k-sheet`, `k-sheet-backdrop` y `k-sheet-handle`,
+  `k-dialog` para `<dialog>`, `k-skeleton` y `k-skeleton-text`, `k-input-date`, y `k-checklist`,
+  `k-check-label` y `k-check-input` (antes en `kardo-nav.css`).
+- `k-btn-icon` (área táctil de 44 px y foco visible), `k-note` y `k-panel-title` en el núcleo,
+  con variables (antes en `dist/kardo-nav.css`, que se retira).
+- Archivos de `dist/`: `kardocss.css` (núcleo), `kardocss.forms.css` (módulo) y
+  `kardocss.full.css` (núcleo + formularios + puntos de corte TV), cada uno minificado y con su
+  propio límite de tamaño en CI.
 - `tests/test_build.py` (pytest, `npm test`) y `tools/regression-allow-X.Y.Z.txt` con los
   cambios previstos de cada versión para `tools/regression-check.php`.
 

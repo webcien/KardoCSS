@@ -1935,6 +1935,43 @@ input, button, textarea, select {
     to { transform: translateY(-50%) rotate(360deg); }
 }
 
+/* Botón de icono, nota y título de panel (v1.7.0, antes en kardo-nav.css) */
+.k-btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--k-touch-target, 2.75rem);
+    min-height: var(--k-touch-target, 2.75rem);
+    padding: 0.5rem;
+    border: none;
+    border-radius: var(--k-radius-sm);
+    background-color: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.k-btn-icon:hover {
+    background-color: var(--k-surface-2);
+}
+
+.k-btn-icon:focus-visible {
+    outline: 2px solid var(--k-focus);
+    outline-offset: 2px;
+}
+
+.k-note {
+    font-size: 0.875rem;
+    color: var(--k-text-muted);
+}
+
+.k-panel-title {
+    margin: 0 0 1rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: var(--k-line-height-tight, 1.375);
+}
+
 /* Errores por atributo (v1.7.0): aria-invalid="true" se ve como .k-input-error */
 .k-input[aria-invalid="true"],
 .k-textarea[aria-invalid="true"],

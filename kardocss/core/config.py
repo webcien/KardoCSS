@@ -213,6 +213,7 @@ class KardoCSSConfig:
             # Sistema de Módulos Opcionales
             "modules": {
                 "container_queries": True,   # Container queries (@container)
+                "forms": False,              # Módulo de formularios (v1.7.0) - dist/kardocss.forms.css
                 "tv_breakpoints": False,     # Breakpoints TV (wide, tv) - v1.3.0
                 "fluid_typography": False,   # Tipografía fluida (clamp) - futuro
                 "aspect_ratio": False,       # Aspect ratio utilities - futuro
