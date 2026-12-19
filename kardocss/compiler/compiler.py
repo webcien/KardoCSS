@@ -5,6 +5,7 @@ Genera CSS a partir de la configuración y las utilidades definidas.
 Optimizado para rendimiento y tamaño de archivo.
 """
 
+import re
 from typing import List, Dict, Any
 import kardocss
 from kardocss.core.config import KardoCSSConfig
@@ -50,13 +51,15 @@ class KardoCSSCompiler:
         self.utilities: List[str] = []
         self.base_styles: List[str] = []
     
-    def compile(self, minify: bool = False, purge: List[str] = None) -> str:
+    def compile(self, minify: bool = False, purge: List[str] = None, only: List[str] = None) -> str:
         """
         Compila el CSS completo.
         
         Args:
             minify: Si debe minificar el CSS
             purge: Lista de archivos HTML/templates para purging (opcional)
+            only: Lista de clases a emitir (v1.7.0, opcional): solo esas clases
+                y sus variantes, más la base, las variables y @keyframes
         
         Returns:
             CSS compilado como string
@@ -73,6 +76,21 @@ class KardoCSSCompiler:
         # Purge si se especificó
         if purge:
             css = self._purge_unused(css, purge)
+
+        # v1.7.0: compilación por lista de clases
+        if only:
+            css = self._keep_only(css, only)
+
+        # v1.7.0: incrustar en un contenedor y capa de cascada
+        scope = self.config.get("scope")
+        if scope:
+            from kardocss.compiler.transform import apply_scope
+            themes = list(self.config.get("darkMode.selectors", [])) + list(self.config.get("darkMode.lightSelectors", []))
+            css = apply_scope(css, scope, themes)
+        layer = self.config.get("layer")
+        if layer:
+            from kardocss.compiler.transform import wrap_layer
+            css = wrap_layer(css, layer)
         
         # Minificar si se especificó
         if minify:
@@ -82,6 +100,14 @@ class KardoCSSCompiler:
     
     def _generate_base_styles(self) -> None:
         """Genera estilos base (reset, normalize, etc.)."""
+        if not self.config.get("base", True):
+            # v1.7.0: base: False omite el reinicio de *, html, body, img y controles
+            self.base_styles = [
+                "/* KardoCSS - Framework CSS Mobile-First */",
+                f"/* Version: {kardocss.__version__} */",
+                "",
+            ]
+            return
         self.base_styles = [
             "/* KardoCSS - Framework CSS Mobile-First */",
             f"/* Version: {kardocss.__version__} */",
@@ -164,7 +190,10 @@ class KardoCSSCompiler:
         utilities.extend(generate_effect_utilities(self.config, prefix))
         
         # Components (cards, navbar, sidebar, tables, alerts, modals, etc.)
-        utilities.append(generate_components())
+        # v1.7.0: alias k-* de los componentes heredados; legacy: False los omite
+        from kardocss.compiler.transform import alias_and_legacy
+        utilities.append(alias_and_legacy(generate_components(), prefix,
+                                          legacy=self.config.get("legacy", True)))
         
         # Nav / Sticky / Glassmorphism utilities
         utilities.extend(generate_nav_utilities(self.config, prefix))
@@ -255,7 +284,7 @@ class KardoCSSCompiler:
         """
         from kardocss.compiler.purge import CSSPurger
         
-        purger = CSSPurger(css)
+        purger = CSSPurger(css, self.config.get("prefix", "k-"))
         purger.scan_files(files)
         
         # Safelist: clases que siempre deben mantenerse (más las de config "safelist")
@@ -274,6 +303,24 @@ class KardoCSSCompiler:
         
         return purger.purge(keep_base_styles=True)
     
+    def _keep_only(self, css: str, classes: List[str]) -> str:
+        """Conserva solo las clases listadas (y sus variantes k-md:…, dark:…)."""
+        from kardocss.compiler.purge import CSSPurger
+
+        purger = CSSPurger(css, self.config.get("prefix", "k-"))
+        wanted = set(c.strip().lstrip(".") for c in classes if c.strip())
+        prefix = self.config.get("prefix", "k-")
+        for name in purger.all_classes:
+            base = name
+            if name.startswith("dark:"):
+                base = name[len("dark:"):]
+            m = re.match(rf"^{re.escape(prefix)}[\w-]+:(.+)$", base)
+            if m:
+                base = prefix + m.group(1)
+            if name in wanted or base in wanted:
+                purger.used_classes.add(name)
+        return purger.purge()
+
     def _minify(self, css: str) -> str:
         """
         Minifica el CSS.
@@ -285,7 +332,6 @@ class KardoCSSCompiler:
             CSS minificado
         """
         # Eliminar comentarios
-        import re
         css = re.sub(r'/\*.*?\*/', '', css, flags=re.DOTALL)
         
         # Eliminar espacios en blanco innecesarios
@@ -298,7 +344,8 @@ class KardoCSSCompiler:
         
         return css.strip()
     
-    def compile_to_file(self, output_path: str, minify: bool = False, purge: List[str] = None) -> None:
+    def compile_to_file(self, output_path: str, minify: bool = False, purge: List[str] = None,
+                        only: List[str] = None) -> None:
         """
         Compila y guarda el CSS en un archivo.
         
@@ -307,7 +354,7 @@ class KardoCSSCompiler:
             minify: Si debe minificar el CSS
             purge: Patrones glob de archivos a escanear para purgar (opcional)
         """
-        css = self.compile(minify=minify, purge=purge)
+        css = self.compile(minify=minify, purge=purge, only=only)
         
         with open(output_path, 'w', encoding='utf-8') as f:
             f.write(css)

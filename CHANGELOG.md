@@ -16,7 +16,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reglas duplicadas: `k-shadow-*` se generaba dos veces, `@keyframes spin` tenía dos
   definiciones y había tres bloques `:root` del modo oscuro.
 - CLI: `--purge` se leía pero no se aplicaba. Se añade `--safelist`.
-- Purgado: acepta rutas absolutas y `**` (antes fallaba con `NotImplementedError`).
+- Purgado: acepta rutas absolutas y `**` (antes fallaba con `NotImplementedError`). Ahora
+  compara clases exactas (antes `k-p-4` conservaba `k-px-4` y `k-p-40`), purga dentro de
+  `@media` y `@container`, reconoce fracciones (`k-w-1/2`), componentes sin prefijo y el
+  prefijo de la configuración.
+
+### Deprecated
+- Clases sin prefijo (`.btn*`, `.card*`, `.alert*`, `.table`, `.modal*`, `.navbar*`, `.tabs`,
+  `.tab`, `.progress*`, `.dropdown*`, `.pagination`, `.sidebar*`, `.hero-*`, `.spinner*` y
+  otras): chocan con Bootstrap y con temas de WordPress. Usa las versiones `k-*`; se retirarán
+  en una versión mayor. `legacy: False` ya las omite.
 
 ### Changed
 - **Variantes responsivas solo en `sm`, `md`, `lg`, `xl` y `2xl`.** Las clases `k-xxl:*` y
@@ -64,6 +73,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `k-order-first`, `k-order-last`, `k-order-none`, `k-order-1` … `k-order-6`; `k-space-x-*` y
   `k-space-y-*` (0–12); `k-leading-none/tight/snug/normal/relaxed/loose`. Con variantes
   responsivas, igual que la posición (`k-sticky k-md:static`).
+- Opciones de compilación para incrustar KardoCSS (`config` o CLI):
+  `scope` / `--scope .kf-root` antepone un contenedor a todas las reglas (`:root` y `body`
+  pasan al contenedor; `.dark` y `data-k-theme` se quedan delante); `layer` / `--layer kardo`
+  envuelve la salida en `@layer`; `base: False` / `--no-base` omite el reinicio;
+  `legacy: False` / `--no-legacy` omite las clases sin prefijo; `--only clases.txt` emite solo
+  las clases listadas y sus variantes.
+- Alias con prefijo de los componentes heredados: `k-tabs`, `k-tab`, `k-progress`,
+  `k-progress-bar`, `k-modal` y `k-modal-*`, `k-dropdown*`, `k-pagination`, `k-spinner*`,
+  `k-navbar*`, `k-nav-link`, `k-sidebar*`.
 - `tests/test_build.py` (pytest, `npm test`) y `tools/regression-allow-X.Y.Z.txt` con los
   cambios previstos de cada versión para `tools/regression-check.php`.
 

@@ -57,6 +57,34 @@ Ejemplos:
     )
     
     parser.add_argument(
+        "--only",
+        metavar="ARCHIVO",
+        help="Archivo con una clase por línea: emite solo esas clases y sus variantes"
+    )
+    
+    parser.add_argument(
+        "--scope",
+        help="Selector contenedor para todas las reglas (p. ej. .kf-root)"
+    )
+    
+    parser.add_argument(
+        "--layer",
+        help="Envuelve la salida en @layer NOMBRE"
+    )
+    
+    parser.add_argument(
+        "--no-base",
+        action="store_true",
+        help="Omite el reinicio de *, html, body, img y controles"
+    )
+    
+    parser.add_argument(
+        "--no-legacy",
+        action="store_true",
+        help="Omite las clases heredadas sin prefijo (.btn, .card, .modal…)"
+    )
+    
+    parser.add_argument(
         "--safelist",
         nargs="+",
         default=[],
@@ -82,6 +110,19 @@ Ejemplos:
                 print("📝 Usando configuración por defecto")
             config = KardoCSSConfig()
         
+        if args.scope:
+            config.set("scope", args.scope)
+        if args.layer:
+            config.set("layer", args.layer)
+        if args.no_base:
+            config.set("base", False)
+        if args.no_legacy:
+            config.set("legacy", False)
+        only = None
+        if args.only:
+            with open(args.only, encoding="utf-8") as fh:
+                only = [line.split("#")[0].strip() for line in fh if line.split("#")[0].strip()]
+        
         if args.safelist:
             config.set("safelist", list(config.get("safelist", [])) + args.safelist)
         
@@ -95,7 +136,8 @@ Ejemplos:
         compiler.compile_to_file(
             output_path=args.output,
             minify=args.minify,
-            purge=args.purge
+            purge=args.purge,
+            only=only
         )
         
         # Mensaje de éxito

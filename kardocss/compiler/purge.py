@@ -20,13 +20,15 @@ class CSSPurger:
     Can reduce CSS file size by 80-90% in production.
     """
     
-    def __init__(self, css_content: str):
+    def __init__(self, css_content: str, prefix: str = "k-"):
         """
         Initialize the purger with CSS content.
         
         Args:
             css_content: The full CSS content to purge
+            prefix: Prefijo de clases de la configuración (v1.7.0)
         """
+        self.prefix = prefix
         self.css_content = css_content
         self.used_classes: Set[str] = set()
         self.all_classes: Set[str] = set()
@@ -34,17 +36,22 @@ class CSSPurger:
     
     def _extract_all_classes(self) -> None:
         """Extract all class names from the CSS content."""
-        # Match class selectors (including escaped characters like \:)
-        class_pattern = r'\.([k]-[\w-]+(?:\\:[\w-]+)*)'
-        matches = re.findall(class_pattern, self.css_content)
-        
-        # Unescape the class names
-        for match in matches:
-            # Remove escape characters
-            unescaped = match.replace('\\:', ':')
-            self.all_classes.add(unescaped)
+        from kardocss.compiler.transform import _classes
+        for name in _classes(self.css_content):
+            if self._is_candidate(name):
+                self.all_classes.add(name)
         
         logger.info(f"Found {len(self.all_classes)} total classes in CSS")
+
+    def _is_candidate(self, name: str) -> bool:
+        """
+        Clases que el purgado puede quitar: las del framework (k-…, k-md:…,
+        dark:k-…) y los componentes heredados sin prefijo. Las clases de estado
+        (.dark, .active, .open, .is-stuck…) no cuentan.
+        """
+        from kardocss.compiler.transform import LEGACY
+        return (name.startswith(self.prefix) or f":{self.prefix}" in name
+                or name in LEGACY)
     
     def scan_files(self, patterns: List[str], base_dir: str = ".") -> None:
         """
@@ -80,19 +87,11 @@ class CSSPurger:
         try:
             content = file_path.read_text(encoding='utf-8', errors='ignore')
             
-            # Pattern to match KardoCSS classes (k-*)
-            # Matches: k-flex, k-md:flex, k-hover:bg-primary, dark:k-bg-gray-900, etc.
-            patterns = [
-                r'\bk-[\w-]+(?::[\w-]+)*',  # Standard classes
-                r'\bdark:k-[\w-]+(?::[\w-]+)*',  # Dark mode classes
-                r'\b(?:sm|md|lg|xl|2xl):k-[\w-]+',  # Responsive classes
-                r'\bhover:k-[\w-]+',  # Hover classes
-                r'\bfocus:k-[\w-]+',  # Focus classes
-            ]
-            
-            for pattern in patterns:
-                matches = re.findall(pattern, content)
-                self.used_classes.update(matches)
+            # v1.7.0: cualquier palabra que pueda ser una clase (incluye k-md:p-4,
+            # dark:k-bg-gray-900, k-w-1/2 y los componentes heredados sin prefijo).
+            # Se comparan después por coincidencia exacta.
+            for token in re.findall(r'[\w:/.-]+', content):
+                self.used_classes.add(token)
         
         except Exception as e:
             logger.warning(f"Error scanning {file_path}: {e}")
@@ -118,79 +117,34 @@ class CSSPurger:
     
     def purge(self, keep_base_styles: bool = True) -> str:
         """
-        Remove unused CSS classes from the CSS content.
+        Quita las reglas cuyas clases no se usan (v1.7.0).
+        
+        Un selector se conserva si todas sus clases candidatas están en uso
+        (coincidencia exacta); una regla se conserva si le queda algún selector.
+        Recorre también @media y @container, y quita los bloques vacíos.
+        Las reglas sin clases candidatas (base, :root, @keyframes) se conservan.
         
         Args:
-            keep_base_styles: Whether to keep base styles (resets, normalize, etc.)
+            keep_base_styles: se mantiene por compatibilidad; las reglas base
+                no tienen clases candidatas y siempre se conservan.
         
         Returns:
             Purged CSS content
         """
+        from kardocss.compiler.transform import map_rules, split_selectors, _classes
+
         if not self.used_classes:
             logger.warning("No used classes found. CSS will be heavily purged!")
-        
-        lines = self.css_content.split('\n')
-        output_lines = []
-        
-        in_rule = False
-        current_rule = []
-        keep_rule = False
-        in_base_styles = False
-        in_media_query = False
-        brace_depth = 0
-        
-        for line in lines:
-            stripped = line.strip()
-            
-            # Track base styles section
-            if '/* Base Styles */' in line or '/* KardoCSS' in line:
-                in_base_styles = True
-            
-            # Track media queries
-            if '@media' in line:
-                in_media_query = True
-            
-            # Track brace depth
-            brace_depth += line.count('{')
-            brace_depth -= line.count('}')
-            
-            # Check if we're starting a new rule
-            if '{' in line and not in_rule:
-                in_rule = True
-                current_rule = [line]
-                
-                # Check if this rule should be kept
-                if keep_base_styles and in_base_styles:
-                    keep_rule = True
-                elif '@' in line:  # Keep @rules like @media, @keyframes
-                    keep_rule = True
-                else:
-                    # Check if any used class is in this selector
-                    keep_rule = self._should_keep_rule(line)
-            
-            elif in_rule:
-                current_rule.append(line)
-                
-                # Check if rule is complete
-                if '}' in line and brace_depth == 0:
-                    if keep_rule:
-                        output_lines.extend(current_rule)
-                    
-                    # Reset
-                    in_rule = False
-                    current_rule = []
-                    keep_rule = False
-                    
-                    # Check if we're leaving base styles
-                    if in_base_styles and not any('@' in l for l in current_rule):
-                        in_base_styles = False
-            
-            else:
-                # Keep comments and other non-rule content
-                if stripped.startswith('/*') or stripped.startswith('//') or not stripped:
-                    output_lines.append(line)
-        
-        purged_css = '\n'.join(output_lines)
+
+        def keep(head, ctx):
+            kept = []
+            for sel in split_selectors(head):
+                classes = [c for c in _classes(sel) if self._is_candidate(c)]
+                if all(c in self.used_classes for c in classes):
+                    kept.append(sel)
+            return ", ".join(kept) if kept else None
+
+        purged_css = map_rules(self.css_content, keep)
         
         # Calculate savings
         original_size = len(self.css_content)
@@ -200,40 +154,6 @@ class CSSPurger:
         logger.info(f"Purged CSS: {original_size} → {purged_size} bytes ({savings:.1f}% reduction)")
         
         return purged_css
-    
-    def _should_keep_rule(self, selector_line: str) -> bool:
-        """
-        Check if a CSS rule should be kept based on its selector.
-        
-        Args:
-            selector_line: The line containing the CSS selector
-        
-        Returns:
-            True if the rule should be kept, False otherwise
-        """
-        # Extract class names from selector
-        # Match .k-class-name including escaped characters
-        class_pattern = r'\.([k]-[\w-]+(?:\\:[\w-]+)*)'
-        matches = re.findall(class_pattern, selector_line)
-        
-        if not matches:
-            # No KardoCSS classes found, keep it (might be base styles or @rules)
-            return True
-        
-        # Check if any of the classes in the selector are used
-        for match in matches:
-            # Unescape the class name
-            unescaped = match.replace('\\:', ':')
-            
-            if unescaped in self.used_classes:
-                return True
-            
-            # Check for partial matches (e.g., dark:k-bg-primary matches k-bg-primary)
-            for used_class in self.used_classes:
-                if unescaped in used_class or used_class in unescaped:
-                    return True
-        
-        return False
     
     def get_stats(self) -> dict:
         """

@@ -155,3 +155,51 @@ def test_utilidades_mobile(css, cls):
 ])
 def test_orden_espacio_interlineado_posicion(css, rule):
     assert rule in css
+
+
+def _compile(**opts):
+    config = KardoCSSConfig()
+    for key, value in opts.items():
+        config.set(key, value)
+    return config
+
+
+def test_purga_exacta_y_dentro_de_media(tmp_path):
+    (tmp_path / "a.html").write_text('<div class="k-p-4 k-md:p-4 k-w-1/2">x</div>', encoding="utf-8")
+    css = KardoCSSCompiler().compile(purge=[str(tmp_path / "*.html")])
+    assert ".k-p-4 {" in css and r".k-md\:p-4 {" in css and r".k-w-1\/2 {" in css
+    # coincidencia exacta: k-p-4 no conserva k-px-4 ni k-p-40
+    assert ".k-px-4 {" not in css and r".k-md\:p-8 {" not in css
+    assert ".btn {" not in css and ".k-modal {" not in css
+
+
+def test_only(tmp_path):
+    css = KardoCSSCompiler()._keep_only(KardoCSSCompiler().compile(), ["k-flex", "k-p-4"])
+    assert ".k-flex {" in css and r".k-md\:flex {" in css and ".k-p-4 {" in css
+    assert ".k-grid {" not in css and "--k-primary" in css
+
+
+def test_alias_con_prefijo(css):
+    for cls in ("tabs", "tab", "progress-bar", "modal", "modal-header", "dropdown-menu",
+                "pagination", "spinner", "navbar", "sidebar"):
+        assert re.search(rf"\.k-{cls}[ ,.:{{]", css), cls
+
+
+def test_legacy_false():
+    css = KardoCSSCompiler(_compile(legacy=False)).compile()
+    assert not re.search(r"(^|[\s,])\.(btn|card|modal|tabs)[\s,.:{]", css, re.M)
+    assert ".k-modal" in css and ".k-btn" in css
+
+
+def test_base_false():
+    css = KardoCSSCompiler(_compile(base=False)).compile()
+    assert "box-sizing: border-box" not in css.split("/* Utilities */")[0]
+
+
+def test_scope_y_layer():
+    css = KardoCSSCompiler(_compile(scope=".kf-root", layer="kardo")).compile()
+    assert css.startswith("@layer kardo {")
+    assert ".kf-root .k-flex {" in css
+    assert ".kf-root {" in css                      # :root y body pasan al contenedor
+    assert ".dark .kf-root .dark\\:k-bg-primary" in css
+    assert "\nbody {" not in css and "\n:root {" not in css
