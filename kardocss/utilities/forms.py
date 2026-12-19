@@ -21,13 +21,13 @@ def generate_form_utilities():
     line-height: 1.5;
     color: var(--k-text);
     background-color: var(--k-surface);
-    border: 1px solid var(--k-border);
+    border: 1px solid var(--k-input-border);
     border-radius: 0.5rem;
-    transition: all 0.2s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
 .k-input:focus {
-    outline: none;
+    outline: 2px solid transparent;
     border-color: var(--k-primary);
     box-shadow: 0 0 0 3px var(--k-focus-ring);
 }
@@ -51,15 +51,15 @@ def generate_form_utilities():
     line-height: 1.5;
     color: var(--k-text);
     background-color: var(--k-surface);
-    border: 1px solid var(--k-border);
+    border: 1px solid var(--k-input-border);
     border-radius: 0.5rem;
-    transition: all 0.2s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
     resize: vertical;
     min-height: 100px;
 }
 
 .k-textarea:focus {
-    outline: none;
+    outline: 2px solid transparent;
     border-color: var(--k-primary);
     box-shadow: 0 0 0 3px var(--k-focus-ring);
 }
@@ -73,14 +73,14 @@ def generate_form_utilities():
     line-height: 1.5;
     color: var(--k-text);
     background-color: var(--k-surface);
-    border: 1px solid var(--k-border);
+    border: 1px solid var(--k-input-border);
     border-radius: 0.5rem;
-    transition: all 0.2s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
     cursor: pointer;
 }
 
 .k-select:focus {
-    outline: none;
+    outline: 2px solid transparent;
     border-color: var(--k-primary);
     box-shadow: 0 0 0 3px var(--k-focus-ring);
 }
@@ -118,9 +118,17 @@ def generate_form_utilities():
 }
 
 /* Tamaños de input */
+/* v1.7.0: 16 px en móvil (iOS hace zoom al enfocar campos de menos de 16 px);
+   14 px desde sm. */
 .k-input-sm {
     padding: 0.5rem 0.75rem;
-    font-size: 0.875rem;
+    font-size: max(16px, 0.875rem);
+}
+
+@media (min-width: 640px) {
+    .k-input-sm {
+        font-size: 0.875rem;
+    }
 }
 
 .k-input-lg {
@@ -165,30 +173,14 @@ def generate_form_utilities():
 }
 
 /* Checkbox y radio modernos */
+/* v1.7.0: accent-color colorea el control nativo (sin appearance, el navegador
+   ignoraba el borde y el fondo que se definían antes). */
 .k-checkbox,
 .k-radio {
     width: 1.25rem;
     height: 1.25rem;
-    border: 2px solid var(--k-border);
-    border-radius: 0.25rem;
+    accent-color: var(--k-primary);
     cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.k-radio {
-    border-radius: 50%;
-}
-
-.k-checkbox:checked,
-.k-radio:checked {
-    background-color: var(--k-primary);
-    border-color: var(--k-primary);
-}
-
-.k-checkbox:focus,
-.k-radio:focus {
-    outline: none;
-    box-shadow: 0 0 0 3px var(--k-focus-ring);
 }
 
 /* Switch toggle */
@@ -250,7 +242,7 @@ def generate_form_utilities():
     border: none;
     border-radius: 0.5rem;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
     text-decoration: none;
 }
 
@@ -288,7 +280,7 @@ def generate_form_utilities():
 
 .k-btn-success {
     background-color: var(--k-success);
-    color: var(--k-text-inverse);
+    color: var(--k-success-text);
 }
 
 .k-btn-success:hover {
@@ -302,6 +294,15 @@ def generate_form_utilities():
 
 .k-btn-danger:hover {
     background-color: var(--k-danger-hover);
+}
+
+.k-btn-warning {
+    background-color: var(--k-warning);
+    color: var(--k-warning-text);
+}
+
+.k-btn-warning:hover {
+    background-color: var(--k-warning-hover);
 }
 
 .k-btn-outline {
@@ -335,7 +336,7 @@ def generate_form_utilities():
 }
 
 .k-btn-danger.k-btn-ghost:hover {
-    background-color: rgba(239, 68, 68, 0.12);
+    background-color: var(--k-danger-soft);
     color: var(--k-danger);
 }
 
@@ -356,8 +357,10 @@ def generate_form_utilities():
 }
 
 /* Form layout */
+/* v1.7.0: mobile-first. Una columna por defecto; fila desde 768 px. */
 .k-form-row {
     display: flex;
+    flex-direction: column;
     gap: 1rem;
     margin-bottom: 1.5rem;
 }
@@ -366,9 +369,9 @@ def generate_form_utilities():
     flex: 1;
 }
 
-@media (max-width: 768px) {
+@media (min-width: 768px) {
     .k-form-row {
-        flex-direction: column;
+        flex-direction: row;
     }
 }
 
@@ -448,6 +451,48 @@ def generate_form_utilities():
 
 @keyframes k-spin {
     to { transform: translateY(-50%) rotate(360deg); }
+}
+
+/* Errores por atributo (v1.7.0): aria-invalid="true" se ve como .k-input-error */
+.k-input[aria-invalid="true"],
+.k-textarea[aria-invalid="true"],
+.k-select[aria-invalid="true"] {
+    border-color: var(--k-danger);
+}
+
+.k-input[aria-invalid="true"]:focus,
+.k-textarea[aria-invalid="true"]:focus,
+.k-select[aria-invalid="true"]:focus {
+    border-color: var(--k-danger);
+    box-shadow: 0 0 0 3px var(--k-danger-soft);
+}
+
+/* Foco visible (v1.7.0, WCAG 2.4.7): contorno sólido con --k-focus al navegar
+   con teclado. k-focus-ring lo aplica a cualquier elemento. Con role="switch"
+   en el input, k-switch se anuncia como interruptor. */
+.k-input:focus-visible,
+.k-textarea:focus-visible,
+.k-select:focus-visible,
+.k-btn:focus-visible,
+.k-checkbox:focus-visible,
+.k-radio:focus-visible,
+.k-focus-ring:focus-visible,
+.k-switch input:focus-visible + .k-switch-slider {
+    outline: 2px solid var(--k-focus);
+    outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+    .k-input:focus-visible,
+    .k-textarea:focus-visible,
+    .k-select:focus-visible,
+    .k-btn:focus-visible,
+    .k-checkbox:focus-visible,
+    .k-radio:focus-visible,
+    .k-focus-ring:focus-visible,
+    .k-switch input:focus-visible + .k-switch-slider {
+        outline-color: Highlight;
+    }
 }
 """)
     

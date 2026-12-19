@@ -21,14 +21,19 @@ def generate_badge_utilities(config):
 }
 """)
     
-    # Badge con colores
-    colors = config.get('colors', {})
-    for color_name, color_value in colors.items():
-        if color_name in ['primary', 'secondary', 'success', 'warning', 'danger']:
-            css.append(f"""
+    # Badge con colores (v1.7.0: variables del tema y texto con contraste ≥ 4.5:1)
+    badge_colors = {
+        "primary": ("var(--k-primary)", "var(--k-text-inverse)"),
+        "secondary": ("var(--k-secondary)", "#ffffff"),
+        "success": ("var(--k-success)", "var(--k-success-text)"),
+        "warning": ("var(--k-warning)", "var(--k-warning-text)"),
+        "danger": ("var(--k-danger)", "var(--k-text-inverse)"),
+    }
+    for color_name, (bg, fg) in badge_colors.items():
+        css.append(f"""
 .k-badge-{color_name} {{
-    background-color: {color_value};
-    color: white;
+    background-color: {bg};
+    color: {fg};
 }}
 """)
     

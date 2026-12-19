@@ -11,3 +11,43 @@
 # fuente, área táctil) y body con variables (color de texto #111827 en lugar de #212529)
 :root
 body
+
+# Paso 6: colores con variables, contraste de botones e insignias, foco visible,
+# checkbox/radio con accent-color, k-input-sm 16 px en móvil, k-form-row mobile-first
+.k-badge-primary
+.k-badge-secondary
+.k-bg-danger
+.k-bg-info
+.k-bg-primary
+.k-bg-success
+.k-bg-warning
+.k-border-danger
+.k-border-info
+.k-border-primary
+.k-border-success
+.k-border-warning
+.k-btn
+.k-btn-danger.k-btn-ghost:hover
+.k-btn-success
+.k-checkbox
+.k-checkbox:checked
+.k-checkbox:focus
+.k-form-row
+.k-input
+.k-input-sm
+.k-input:focus
+.k-radio
+.k-radio:checked
+.k-radio:focus
+.k-select
+.k-select:focus
+.k-text-danger
+.k-text-info
+.k-text-primary
+.k-text-success
+.k-text-warning
+.k-textarea
+.k-textarea:focus
+.k-badge-success
+.k-badge-warning
+.k-badge-danger

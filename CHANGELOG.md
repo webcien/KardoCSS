@@ -28,6 +28,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`--k-primary` pasa de `#3b82f6` a `#356ae6`** (4.82:1 con texto blanco; antes 3.68:1, no
   cumplía WCAG AA). `--k-primary-hover` pasa a `#2a55c9`. Para el color anterior, redefine
   `--k-primary` en tu tema.
+- Contraste (WCAG AA): `--k-danger` pasa a `#dc2626` (4.83:1) y `--k-info` a `#2563eb` (5.17:1).
+  `k-btn-success` usa texto `--k-success-text`. `k-badge-*` usa las variables con texto legible.
+- `k-bg-*`, `k-text-*` y `k-border-*` de primary, success, warning, danger e info usan las
+  variables del tema (antes colores fijos). `k-text-success/warning/info` usan `--k-*-soft-text`.
+- Los campos (`k-input`, `k-textarea`, `k-select`) usan el borde `--k-input-border` y
+  transiciones solo de color, borde y sombra (antes `transition: all`).
+- `k-checkbox` y `k-radio` usan `accent-color` (el borde y el fondo anteriores no se aplicaban).
+- `k-input-sm` mide 16 px en móvil para evitar el zoom de iOS; 14 px desde `sm`.
+- `k-form-row` es mobile-first: una columna por defecto y fila desde 768 px.
+- Modo oscuro: también cambian `--k-danger`, `--k-info` y los fondos y textos suaves de estado.
 - `body` usa `--k-font-sans`, `--k-font-size-base`, `--k-line-height`, `--k-text` y `--k-bg`.
   El color del texto pasa de `#212529` a `--k-text` (`#111827`) y el fondo cambia con el modo oscuro.
 
@@ -38,6 +48,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Modo oscuro de las variables semánticas (`--k-bg`, `--k-surface*`, `--k-text*`, `--k-border`,
   `--k-input-border`, `--k-primary*`, `--k-focus*`) en `prefers-color-scheme: dark` (salvo
   `.light`), `.dark` y `[data-k-theme="dark"]`: los componentes con variables cambian solos.
+- Foco visible (WCAG 2.4.7): `:focus-visible` con contorno sólido `--k-focus` en `k-input`,
+  `k-textarea`, `k-select`, `k-btn`, `k-checkbox`, `k-radio` y `k-switch`; `Highlight` en modo de
+  alto contraste (`forced-colors`). Nueva clase `k-focus-ring` para cualquier elemento.
+- `aria-invalid="true"` en `k-input`, `k-textarea` y `k-select` se ve como `k-input-error`.
+- `k-btn-warning` (texto `--k-warning-text`).
 - `tests/test_build.py` (pytest, `npm test`) y `tools/regression-allow-X.Y.Z.txt` con los
   cambios previstos de cada versión para `tools/regression-check.php`.
 

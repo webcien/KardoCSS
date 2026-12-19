@@ -46,9 +46,11 @@ input, button, textarea, select {
   --k-success-hover: #059669;
   --k-warning: #f59e0b;
   --k-warning-hover: #d97706;
-  --k-danger: #ef4444;
-  --k-danger-hover: #dc2626;
-  --k-info: #3b82f6;
+  /* v1.7.0: #dc2626 da 4.83:1 con texto blanco (antes #ef4444, 3.76:1) */
+  --k-danger: #dc2626;
+  --k-danger-hover: #b91c1c;
+  /* v1.7.0: #2563eb da 5.17:1 con texto blanco (antes #3b82f6, 3.68:1) */
+  --k-info: #2563eb;
   --k-secondary: #6b7280;
   --k-secondary-hover: #111827;
 
@@ -860,7 +862,7 @@ input, button, textarea, select {
 /* Color Utilities */
 /* Background Colors */
 .k-bg-primary {
-  background-color: #3498db;
+  background-color: var(--k-primary);
 }
 .k-bg-secondary {
   background-color: #2ecc71;
@@ -869,16 +871,16 @@ input, button, textarea, select {
   background-color: #e74c3c;
 }
 .k-bg-success {
-  background-color: #27ae60;
+  background-color: var(--k-success);
 }
 .k-bg-warning {
-  background-color: #f39c12;
+  background-color: var(--k-warning);
 }
 .k-bg-danger {
-  background-color: #c0392b;
+  background-color: var(--k-danger);
 }
 .k-bg-info {
-  background-color: #3498db;
+  background-color: var(--k-info);
 }
 .k-bg-white {
   background-color: #ffffff;
@@ -916,7 +918,7 @@ input, button, textarea, select {
 
 /* Text Colors */
 .k-text-primary {
-  color: #3498db;
+  color: var(--k-primary);
 }
 .k-text-secondary {
   color: #2ecc71;
@@ -925,16 +927,16 @@ input, button, textarea, select {
   color: #e74c3c;
 }
 .k-text-success {
-  color: #27ae60;
+  color: var(--k-success-soft-text);
 }
 .k-text-warning {
-  color: #f39c12;
+  color: var(--k-warning-soft-text);
 }
 .k-text-danger {
-  color: #c0392b;
+  color: var(--k-danger);
 }
 .k-text-info {
-  color: #3498db;
+  color: var(--k-info-soft-text);
 }
 .k-text-white {
   color: #ffffff;
@@ -972,7 +974,7 @@ input, button, textarea, select {
 
 /* Border Colors */
 .k-border-primary {
-  border-color: #3498db;
+  border-color: var(--k-primary);
 }
 .k-border-secondary {
   border-color: #2ecc71;
@@ -981,16 +983,16 @@ input, button, textarea, select {
   border-color: #e74c3c;
 }
 .k-border-success {
-  border-color: #27ae60;
+  border-color: var(--k-success);
 }
 .k-border-warning {
-  border-color: #f39c12;
+  border-color: var(--k-warning);
 }
 .k-border-danger {
-  border-color: #c0392b;
+  border-color: var(--k-danger);
 }
 .k-border-info {
-  border-color: #3498db;
+  border-color: var(--k-info);
 }
 .k-border-white {
   border-color: #ffffff;
@@ -1420,13 +1422,13 @@ input, button, textarea, select {
     line-height: 1.5;
     color: var(--k-text);
     background-color: var(--k-surface);
-    border: 1px solid var(--k-border);
+    border: 1px solid var(--k-input-border);
     border-radius: 0.5rem;
-    transition: all 0.2s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
 .k-input:focus {
-    outline: none;
+    outline: 2px solid transparent;
     border-color: var(--k-primary);
     box-shadow: 0 0 0 3px var(--k-focus-ring);
 }
@@ -1450,15 +1452,15 @@ input, button, textarea, select {
     line-height: 1.5;
     color: var(--k-text);
     background-color: var(--k-surface);
-    border: 1px solid var(--k-border);
+    border: 1px solid var(--k-input-border);
     border-radius: 0.5rem;
-    transition: all 0.2s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
     resize: vertical;
     min-height: 100px;
 }
 
 .k-textarea:focus {
-    outline: none;
+    outline: 2px solid transparent;
     border-color: var(--k-primary);
     box-shadow: 0 0 0 3px var(--k-focus-ring);
 }
@@ -1472,14 +1474,14 @@ input, button, textarea, select {
     line-height: 1.5;
     color: var(--k-text);
     background-color: var(--k-surface);
-    border: 1px solid var(--k-border);
+    border: 1px solid var(--k-input-border);
     border-radius: 0.5rem;
-    transition: all 0.2s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
     cursor: pointer;
 }
 
 .k-select:focus {
-    outline: none;
+    outline: 2px solid transparent;
     border-color: var(--k-primary);
     box-shadow: 0 0 0 3px var(--k-focus-ring);
 }
@@ -1517,9 +1519,17 @@ input, button, textarea, select {
 }
 
 /* Tamaños de input */
+/* v1.7.0: 16 px en móvil (iOS hace zoom al enfocar campos de menos de 16 px);
+   14 px desde sm. */
 .k-input-sm {
     padding: 0.5rem 0.75rem;
-    font-size: 0.875rem;
+    font-size: max(16px, 0.875rem);
+}
+
+@media (min-width: 640px) {
+    .k-input-sm {
+        font-size: 0.875rem;
+    }
 }
 
 .k-input-lg {
@@ -1564,30 +1574,14 @@ input, button, textarea, select {
 }
 
 /* Checkbox y radio modernos */
+/* v1.7.0: accent-color colorea el control nativo (sin appearance, el navegador
+   ignoraba el borde y el fondo que se definían antes). */
 .k-checkbox,
 .k-radio {
     width: 1.25rem;
     height: 1.25rem;
-    border: 2px solid var(--k-border);
-    border-radius: 0.25rem;
+    accent-color: var(--k-primary);
     cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.k-radio {
-    border-radius: 50%;
-}
-
-.k-checkbox:checked,
-.k-radio:checked {
-    background-color: var(--k-primary);
-    border-color: var(--k-primary);
-}
-
-.k-checkbox:focus,
-.k-radio:focus {
-    outline: none;
-    box-shadow: 0 0 0 3px var(--k-focus-ring);
 }
 
 /* Switch toggle */
@@ -1649,7 +1643,7 @@ input, button, textarea, select {
     border: none;
     border-radius: 0.5rem;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
     text-decoration: none;
 }
 
@@ -1687,7 +1681,7 @@ input, button, textarea, select {
 
 .k-btn-success {
     background-color: var(--k-success);
-    color: var(--k-text-inverse);
+    color: var(--k-success-text);
 }
 
 .k-btn-success:hover {
@@ -1701,6 +1695,15 @@ input, button, textarea, select {
 
 .k-btn-danger:hover {
     background-color: var(--k-danger-hover);
+}
+
+.k-btn-warning {
+    background-color: var(--k-warning);
+    color: var(--k-warning-text);
+}
+
+.k-btn-warning:hover {
+    background-color: var(--k-warning-hover);
 }
 
 .k-btn-outline {
@@ -1734,7 +1737,7 @@ input, button, textarea, select {
 }
 
 .k-btn-danger.k-btn-ghost:hover {
-    background-color: rgba(239, 68, 68, 0.12);
+    background-color: var(--k-danger-soft);
     color: var(--k-danger);
 }
 
@@ -1755,8 +1758,10 @@ input, button, textarea, select {
 }
 
 /* Form layout */
+/* v1.7.0: mobile-first. Una columna por defecto; fila desde 768 px. */
 .k-form-row {
     display: flex;
+    flex-direction: column;
     gap: 1rem;
     margin-bottom: 1.5rem;
 }
@@ -1765,9 +1770,9 @@ input, button, textarea, select {
     flex: 1;
 }
 
-@media (max-width: 768px) {
+@media (min-width: 768px) {
     .k-form-row {
-        flex-direction: column;
+        flex-direction: row;
     }
 }
 
@@ -1849,6 +1854,48 @@ input, button, textarea, select {
     to { transform: translateY(-50%) rotate(360deg); }
 }
 
+/* Errores por atributo (v1.7.0): aria-invalid="true" se ve como .k-input-error */
+.k-input[aria-invalid="true"],
+.k-textarea[aria-invalid="true"],
+.k-select[aria-invalid="true"] {
+    border-color: var(--k-danger);
+}
+
+.k-input[aria-invalid="true"]:focus,
+.k-textarea[aria-invalid="true"]:focus,
+.k-select[aria-invalid="true"]:focus {
+    border-color: var(--k-danger);
+    box-shadow: 0 0 0 3px var(--k-danger-soft);
+}
+
+/* Foco visible (v1.7.0, WCAG 2.4.7): contorno sólido con --k-focus al navegar
+   con teclado. k-focus-ring lo aplica a cualquier elemento. Con role="switch"
+   en el input, k-switch se anuncia como interruptor. */
+.k-input:focus-visible,
+.k-textarea:focus-visible,
+.k-select:focus-visible,
+.k-btn:focus-visible,
+.k-checkbox:focus-visible,
+.k-radio:focus-visible,
+.k-focus-ring:focus-visible,
+.k-switch input:focus-visible + .k-switch-slider {
+    outline: 2px solid var(--k-focus);
+    outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+    .k-input:focus-visible,
+    .k-textarea:focus-visible,
+    .k-select:focus-visible,
+    .k-btn:focus-visible,
+    .k-checkbox:focus-visible,
+    .k-radio:focus-visible,
+    .k-focus-ring:focus-visible,
+    .k-switch input:focus-visible + .k-switch-slider {
+        outline-color: Highlight;
+    }
+}
+
 /* Badges y Etiquetas */
 
 .k-badge {
@@ -1863,32 +1910,32 @@ input, button, textarea, select {
 
 
 .k-badge-primary {
-    background-color: #3498db;
-    color: white;
+    background-color: var(--k-primary);
+    color: var(--k-text-inverse);
 }
 
 
 .k-badge-secondary {
-    background-color: #2ecc71;
-    color: white;
+    background-color: var(--k-secondary);
+    color: #ffffff;
 }
 
 
 .k-badge-success {
-    background-color: #27ae60;
-    color: white;
+    background-color: var(--k-success);
+    color: var(--k-success-text);
 }
 
 
 .k-badge-warning {
-    background-color: #f39c12;
-    color: white;
+    background-color: var(--k-warning);
+    color: var(--k-warning-text);
 }
 
 
 .k-badge-danger {
-    background-color: #c0392b;
-    color: white;
+    background-color: var(--k-danger);
+    color: var(--k-text-inverse);
 }
 
 
@@ -3374,6 +3421,17 @@ input, button, textarea, select {
     --k-primary: #93c5fd;
     --k-primary-hover: #bfdbfe;
     --k-primary-soft: rgba(147, 197, 253, 0.16);
+    --k-danger: #f87171;
+    --k-danger-hover: #fca5a5;
+    --k-info: #7dd3fc;
+    --k-success-soft: rgba(16, 185, 129, 0.16);
+    --k-success-soft-text: #6ee7b7;
+    --k-warning-soft: rgba(245, 158, 11, 0.16);
+    --k-warning-soft-text: #fcd34d;
+    --k-danger-soft: rgba(248, 113, 113, 0.16);
+    --k-danger-soft-text: #fca5a5;
+    --k-info-soft: rgba(125, 211, 252, 0.16);
+    --k-info-soft-text: #7dd3fc;
     --k-focus: #93c5fd;
     --k-focus-ring: rgba(147, 197, 253, 0.35);
   }
@@ -3397,6 +3455,17 @@ input, button, textarea, select {
   --k-primary: #93c5fd;
   --k-primary-hover: #bfdbfe;
   --k-primary-soft: rgba(147, 197, 253, 0.16);
+  --k-danger: #f87171;
+  --k-danger-hover: #fca5a5;
+  --k-info: #7dd3fc;
+  --k-success-soft: rgba(16, 185, 129, 0.16);
+  --k-success-soft-text: #6ee7b7;
+  --k-warning-soft: rgba(245, 158, 11, 0.16);
+  --k-warning-soft-text: #fcd34d;
+  --k-danger-soft: rgba(248, 113, 113, 0.16);
+  --k-danger-soft-text: #fca5a5;
+  --k-info-soft: rgba(125, 211, 252, 0.16);
+  --k-info-soft-text: #7dd3fc;
   --k-focus: #93c5fd;
   --k-focus-ring: rgba(147, 197, 253, 0.35);
 }
