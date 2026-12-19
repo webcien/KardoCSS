@@ -7,6 +7,27 @@ from typing import List
 # No necesitamos importar Config aquí
 
 
+# Valores probados: todos ≥ 4.5:1 en su uso (texto) y ≥ 3:1 (bordes de campo, foco).
+DARK_SEMANTIC_TOKENS = {
+    "--k-bg": "#0f172a",
+    "--k-surface": "#111827",
+    "--k-surface-2": "#1f2937",
+    "--k-surface-3": "#273244",
+    "--k-text": "#f3f4f6",
+    "--k-text-muted": "#9ca3af",
+    "--k-text-inverse": "#0b1220",
+    "--k-placeholder": "#9ca3af",
+    "--k-border": "#4b5563",
+    "--k-border-strong": "#374151",
+    "--k-divider": "#374151",
+    "--k-input-border": "#737b85",
+    "--k-primary": "#93c5fd",
+    "--k-primary-hover": "#bfdbfe",
+    "--k-primary-soft": "rgba(147, 197, 253, 0.16)",
+    "--k-focus": "#93c5fd",
+    "--k-focus-ring": "rgba(147, 197, 253, 0.35)",
+}
+
 DEFAULT_DARK_SELECTORS = ['.dark', '[data-k-theme="dark"]']
 DEFAULT_LIGHT_SELECTORS = ['.light', '[data-k-theme="light"]']
 
@@ -72,17 +93,22 @@ def generate(config=None) -> str:
     # La elección manual de "claro" anula la preferencia oscura del sistema.
     not_light = ":root" + "".join(f":not({s})" for s in light_selectors)
 
+    # v1.7.0: modo oscuro de las variables semánticas. Así k-input, k-btn, k-card y
+    # el body cambian solos con el tema (antes solo existían las --k-dark-* aparte).
+    semantic = "\n".join(f"    {k}: {v};" for k, v in DARK_SEMANTIC_TOKENS.items())
     css_lines.append(f"""
 /* Automatic dark mode with prefers-color-scheme (salvo elección manual de claro) */
 @media (prefers-color-scheme: dark) {{
   {not_light} {{
     color-scheme: dark;
+{semantic}
   }}
 }}
 
 /* Manual dark mode toggle (clase .dark o atributo data-k-theme="dark") */
 {", ".join(dark_selectors)} {{
   color-scheme: dark;
+{semantic.replace("    ", "  ")}
 }}
 """)
 

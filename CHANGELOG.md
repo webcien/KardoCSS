@@ -25,8 +25,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Versión en un solo lugar (`kardocss/__init__.py`); `tools/sync_version.py` la copia a
   `package.json`, `composer.json` y `src/KardoCSS.php`, y `build.py` la ejecuta.
 - El CSS compilado se escribe con fin de línea LF.
+- **`--k-primary` pasa de `#3b82f6` a `#356ae6`** (4.82:1 con texto blanco; antes 3.68:1, no
+  cumplía WCAG AA). `--k-primary-hover` pasa a `#2a55c9`. Para el color anterior, redefine
+  `--k-primary` en tu tema.
+- `body` usa `--k-font-sans`, `--k-font-size-base`, `--k-line-height`, `--k-text` y `--k-bg`.
+  El color del texto pasa de `#212529` a `--k-text` (`#111827`) y el fondo cambia con el modo oscuro.
 
 ### Added
+- Variables de diseño: `--k-font-sans`, `--k-font-mono`, `--k-font-size-base`,
+  `--k-line-height`, `--k-focus` (contorno de foco sólido, 6.7:1), `--k-input-border`
+  (`#858d95`, ≥ 3:1 en blanco, `--k-surface-2` y `--k-surface-3`) y `--k-touch-target` (44 px).
+- Modo oscuro de las variables semánticas (`--k-bg`, `--k-surface*`, `--k-text*`, `--k-border`,
+  `--k-input-border`, `--k-primary*`, `--k-focus*`) en `prefers-color-scheme: dark` (salvo
+  `.light`), `.dark` y `[data-k-theme="dark"]`: los componentes con variables cambian solos.
 - `tests/test_build.py` (pytest, `npm test`) y `tools/regression-allow-X.Y.Z.txt` con los
   cambios previstos de cada versión para `tools/regression-check.php`.
 

@@ -6,3 +6,8 @@
 # Paso 4: las variantes k-xxl:* y k-uhd:* solo se generan con modules.tv_breakpoints
 .k-xxl\:*
 .k-uhd\:*
+
+# Paso 5: variables nuevas y de color (--k-primary #356ae6, --k-input-border, --k-focus,
+# fuente, área táctil) y body con variables (color de texto #111827 en lugar de #212529)
+:root
+body

@@ -98,10 +98,11 @@ class KardoCSSCompiler:
             "}",
             "",
             "body {",
-            f"  font-family: {self.config.get('typography.families.sans')};",
-            "  line-height: 1.5;",
-            "  color: #212529;",
-            "  background-color: #ffffff;",
+            f"  font-family: var(--k-font-sans, {self.config.get('typography.families.sans')});",
+            "  font-size: var(--k-font-size-base, 1rem);",
+            "  line-height: var(--k-line-height, 1.5);",
+            "  color: var(--k-text, #111827);",
+            "  background-color: var(--k-bg, #ffffff);",
             "}",
             "",
             "img, picture, video, canvas, svg {",
@@ -123,7 +124,7 @@ class KardoCSSCompiler:
         utilities = []
 
         # Design tokens (neutral cores)
-        utilities.extend(generate_tokens())
+        utilities.extend(generate_tokens(self.config))
 
         # Spacing (margin, padding)
         utilities.extend(generate_spacing_utilities(self.config, prefix))

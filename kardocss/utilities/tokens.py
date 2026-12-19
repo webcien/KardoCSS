@@ -13,15 +13,19 @@ de módulos apunta a estas variables.
 from typing import List
 
 
-def generate_tokens() -> List[str]:
+def generate_tokens(config=None) -> List[str]:
     """Genera los tokens de diseño neutrales del framework."""
+    families = config.get("typography.families", {}) if config else {}
+    SANS = families.get("sans", "system-ui, sans-serif")
+    MONO = families.get("mono", "ui-monospace, monospace")
     return [
         "/* KardoCSS — Design Tokens (neutral defaults) */",
         ":root {",
         "  /* Marca / acento */",
-        "  --k-primary: #3b82f6;",
-        "  --k-primary-hover: #2563eb;",
-        "  --k-primary-soft: rgba(59, 130, 246, 0.12);",
+        "  /* v1.7.0: #356ae6 da 4.82:1 con texto blanco (WCAG AA); antes #3b82f6 (3.68:1) */",
+        "  --k-primary: #356ae6;",
+        "  --k-primary-hover: #2a55c9;",
+        "  --k-primary-soft: rgba(53, 106, 230, 0.12);",
         "",
         "  /* Estado */",
         "  --k-success: #10b981;",
@@ -67,12 +71,24 @@ def generate_tokens() -> List[str]:
         "",
         "  /* Bordes */",
         "  --k-border: #d1d5db;",
+        "  /* Borde de campos de formulario: 3.36:1 en blanco, 3.06:1 en --k-surface-3 (WCAG 1.4.11) */",
+        "  --k-input-border: #858d95;",
         "  --k-border-strong: #e5e7eb;",
         "  --k-divider: #e5e7eb;",
         "  --k-overlay: rgba(0, 0, 0, 0.5);",
         "",
-        "  /* Focus */",
-        "  --k-focus-ring: rgba(59, 130, 246, 0.25);",
+        "  /* Focus: --k-focus es el color sólido del contorno visible (6.7:1 en blanco) */",
+        "  --k-focus: #1d4ed8;",
+        "  --k-focus-ring: rgba(53, 106, 230, 0.25);",
+        "",
+        "  /* Tipografía */",
+        f"  --k-font-sans: {SANS};",
+        f"  --k-font-mono: {MONO};",
+        "  --k-font-size-base: 1rem;",
+        "  --k-line-height: 1.5;",
+        "",
+        "  /* Área táctil mínima (44 px) */",
+        "  --k-touch-target: 2.75rem;",
         "",
         "  /* Radios */",
         "  --k-radius-sm: 0.375rem;",
