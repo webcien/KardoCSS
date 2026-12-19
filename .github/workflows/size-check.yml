@@ -24,8 +24,8 @@ jobs:
         python3 build.py
     
     # Los límites se miden en gzip (gzip -9): es lo que realmente se transfiere al navegador.
-    # El tamaño sin comprimir solo se informa. Límites con ~20 % de margen sobre la v1.5.0
-    # (kardocss.css ~25 KB gzip, kardocss.min.css ~21 KB gzip).
+    # El tamaño sin comprimir solo se informa. v1.7.0: límite por archivo; el núcleo
+    # conserva 30/26 KB y cada módulo tiene su propio presupuesto.
     - name: Check CSS size (gzip)
       run: |
         check() {
@@ -44,6 +44,10 @@ jobs:
         STATUS=0
         check dist/kardocss.css 30 || STATUS=1
         check dist/kardocss.min.css 26 || STATUS=1
+        check dist/kardocss.forms.css 4 || STATUS=1
+        check dist/kardocss.forms.min.css 3 || STATUS=1
+        check dist/kardocss.full.css 38 || STATUS=1
+        check dist/kardocss.full.min.css 34 || STATUS=1
         exit $STATUS
     
     - name: Size Report
@@ -63,3 +67,8 @@ jobs:
         echo "|---------|---------------|------|---------------|--------|" >> $GITHUB_STEP_SUMMARY
         row dist/kardocss.css 30
         row dist/kardocss.min.css 26
+        row dist/kardocss.forms.css 4
+        row dist/kardocss.forms.min.css 3
+        row dist/kardocss.full.css 38
+        row dist/kardocss.full.min.css 34
+
